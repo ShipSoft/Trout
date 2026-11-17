@@ -10,14 +10,13 @@
 namespace SHiP::trout {
 
 // prepare_measurements (window layer, transform): straw_tubes_hits (+ their
-// ids and the time window) + tracking_geometry -> WindowContext
-// (SpectrometerMeasurements + SpectrometerCkf + the window), built ONCE per
-// window and shared by every seed spawned
-// downstream (rather than rebuilt per seed, which would also reload the
-// field file every time). kStrawSeedMarginBeforeNs / kStrawSeedMarginAfterNs
-// (io/StrawTiming.hpp) widen the window's owned slice into the time range
-// generate_seeds seeds from (see WindowContext); seedTimeCutNs is passed on
-// to generate_seeds the same way.
+// ids and the time window) + the DetectorGeometry and DetectorField
+// resources -> WindowContext (SpectrometerMeasurements + SpectrometerCkf + the
+// window), built ONCE per window and shared by every seed spawned downstream
+// rather than rebuilt per seed. kStrawSeedMarginBeforeNs /
+// kStrawSeedMarginAfterNs (io/StrawTiming.hpp) widen the window's owned slice
+// into the time range generate_seeds seeds from (see WindowContext);
+// seedTimeCutNs is passed on to generate_seeds the same way.
 void register_prepare_measurements(ModuleProxy const& m,
                                    phlex::experimental::identifier const& layer,
                                    double seedTimeCutNs);
