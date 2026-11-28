@@ -48,7 +48,7 @@ function(params)
     full_reco: true,
   } + params;
   local stage = 'reconstruction';
-  {
+  local workflow = {
     stage: stage,
     driver: {
       // One "window" data cell per time window of the input. The windows come
@@ -104,4 +104,16 @@ function(params)
         timing_detector_reco: { cpp: 'timing_detector_reco', layer: 'window' },
       } else {}
     ),
+  };
+  // The output module records the job in the file's provenance: the whole
+  // configuration (run_info), the input, whose own provenance it copies, and
+  // the geometry database it reconstructed with.
+  workflow + {
+    modules+: {
+      rec_output+: {
+        run_info: std.manifestJsonMinified(workflow),
+        input_files: [p.input_file],
+        external_files: { geometry: p.db_file },
+      },
+    },
   }
