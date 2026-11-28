@@ -4,10 +4,11 @@
 #pragma once
 
 #include <Acts/Geometry/TrackingGeometry.hpp>
+#include <Acts/Surfaces/SurfacePlacementBase.hpp>
 
-#include <SHiP/GeometryService/GeometryService.h>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace SHiP::trout {
 
@@ -16,8 +17,9 @@ namespace SHiP::trout {
 // phlex::resource<DetectorGeometry>{}. It is built once, before any module
 // loads, and destroyed after all of them.
 struct DetectorGeometry {
-    // Loads the GeoModel geometry in `dbFile` and builds the tracking geometry
-    // from the station placements. Defined in acts_geometry_provider.cpp.
+    // Reads the tracker stations published in the GeoModel database `dbFile`
+    // and builds the tracking geometry from them. Defined in
+    // acts_geometry_provider.cpp.
     explicit DetectorGeometry(std::string const& dbFile);
 
     DetectorGeometry(DetectorGeometry const&) = delete;
@@ -26,20 +28,9 @@ struct DetectorGeometry {
     DetectorGeometry& operator=(DetectorGeometry&&) = delete;
     ~DetectorGeometry() = default;
 
-    // Empties the Geant4 geometry stores on the geometry thread when
-    // destroyed. Declared first, so it is constructed before the geometry is
-    // built and destroyed last, also when the constructor throws part-way.
-    struct G4StoreCleanup {
-        G4StoreCleanup() = default;
-        G4StoreCleanup(G4StoreCleanup const&) = delete;
-        G4StoreCleanup& operator=(G4StoreCleanup const&) = delete;
-        G4StoreCleanup(G4StoreCleanup&&) = delete;
-        G4StoreCleanup& operator=(G4StoreCleanup&&) = delete;
-        ~G4StoreCleanup();
-    };
-    G4StoreCleanup cleanup;
-
-    std::shared_ptr<SHiP::GeometryService> geometryService;
+    // Place the sensitive surfaces (one per station). The surfaces point back
+    // at them, so they are declared first and outlive the tracking geometry.
+    std::vector<std::shared_ptr<const Acts::SurfacePlacementBase>> detectorElements;
     std::shared_ptr<const Acts::TrackingGeometry> trackingGeometry;
 };
 
