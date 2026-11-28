@@ -11,7 +11,8 @@ that the validation file contains all histograms, each with entries.
 Given the input file as well, also checks that the spectrometer tracking
 found every generated track: make_test_input writes each track's four
 straw-tube hits consecutively, one per station, and each must come back as
-one output track built from exactly those four hits.
+one output track built from exactly those four hits; and that the
+provenance records the job and copies the input's record as its ancestor.
 """
 
 import collections
@@ -84,6 +85,35 @@ def check_histograms(path):
 HITS_PER_TRACK = 4  # one straw-tube hit per tracking station
 
 
+def check_provenance(path, input_path):
+    ROOT.gSystem.Load("libSHiPDataModelIO")
+    ROOT.gInterpreter.Declare('#include "SHiP/io/Provenance.hpp"')
+    provenance = ROOT.SHiP.io.read_provenance(path)
+    if provenance.jobs.size() != 1:
+        return [f"provenance: expected 1 job record, got {provenance.jobs.size()}"]
+    if provenance.ancestors.size() != 1:
+        return [f"provenance: expected 1 ancestor, got {provenance.ancestors.size()}"]
+    job = provenance.jobs[0]
+    parent = provenance.ancestors[0]
+    errors = []
+
+    def expect(name, got, want):
+        if got != want:
+            errors.append(f"provenance {name}: got {got!r}, expected {want!r}")
+
+    expect("producer", str(job.producer), "Trout")
+    expect("ancestor producer", str(parent.producer), "make_test_input")
+    expect("parents", [str(u) for u in job.parent_job_uuids], [str(parent.job_uuid)])
+    expect("input_files", [str(f) for f in job.input_files], [input_path])
+    expect("pot", job.pot.value() if job.pot.has_value() else None,
+           parent.pot.value() if parent.pot.has_value() else None)
+    if not job.external_md5.count("geometry"):
+        errors.append("provenance external_md5: no 'geometry'")
+    if not job.versions.count("trout"):
+        errors.append("provenance versions: no 'trout'")
+    return errors
+
+
 def hit_key(xs, ys):
     """Order-independent key for a track's hits, robust to float noise."""
     return tuple(sorted(zip(np.round(xs, 3), np.round(ys, 3))))
@@ -124,6 +154,7 @@ if __name__ == "__main__":
     errors = check_ntuples(sys.argv[1]) + check_histograms(sys.argv[2])
     if len(sys.argv) == 4:
         errors += check_truth(sys.argv[1], sys.argv[3])
+        errors += check_provenance(sys.argv[1], sys.argv[3])
     for error in errors:
         print(error, file=sys.stderr)
     sys.stdout.flush()

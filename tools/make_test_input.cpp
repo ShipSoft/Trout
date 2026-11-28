@@ -21,6 +21,7 @@
 #include <SHiP/detectors/TimeDetHit.hpp>
 #include <SHiP/detectors/UBTHit.hpp>
 #include <SHiP/detectors/detector_id.hpp>
+#include <SHiP/io/Provenance.hpp>
 #include <SHiP/random/philox_rng.hpp>
 #include <array>
 #include <cstddef>
@@ -28,6 +29,7 @@
 #include <cstdio>
 #include <exception>
 #include <limits>
+#include <memory>
 #include <string>
 
 using SHiP::trout::NamedHit;
@@ -65,8 +67,9 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    RNTupleFileService file_service{filename};
-    SmokeTestWriters writers{file_service};
+    // On the heap so they can be closed before the provenance is appended.
+    auto file_service = std::make_unique<RNTupleFileService>(filename);
+    auto writers = std::make_unique<SmokeTestWriters>(*file_service);
 
     constexpr SHiP::detector_id detectors[] = {
         SHiP::detector_id::UpstreamTagger, SHiP::detector_id::SurroundTagger,
@@ -85,7 +88,7 @@ int main(int argc, char* argv[]) {
             particle.momentum = {rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5),
                                  rng.uniform(10.0, 100.0)};
             particle.energy = particle.momentum[2];
-            writers.get<SHiP::SimParticle>().write(particle);
+            writers->get<SHiP::SimParticle>().write(particle);
 
             // Straight-line track through the four straw stations, all hits
             // sharing one time (up to jitter well inside the 5 ns seeding
@@ -113,10 +116,10 @@ int main(int argc, char* argv[]) {
                         sim_hit.energy_deposit = rng.uniform(0.0, 0.1);
                         sim_hit.time = track_time + rng.uniform(-1.0, 1.0);
                         sim_hit.path_length = rng.uniform(0.0, 10.0);
-                        writers.get<SHiP::SimHit>().write(sim_hit);
+                        writers->get<SHiP::SimHit>().write(sim_hit);
                         SHiP::StrawTubesHit hit;
                         hit.rec_hit = SHiP::from_sim_hit(sim_hit);
-                        writers.get<SHiP::StrawTubesHit>().write(hit);
+                        writers->get<SHiP::StrawTubesHit>().write(hit);
                     }
                 } else {
                     SHiP::SimHit sim_hit;
@@ -129,31 +132,31 @@ int main(int argc, char* argv[]) {
                     sim_hit.energy_deposit = rng.uniform(0.0, 0.1);
                     sim_hit.time = rng.uniform(0.0, 100.0);
                     sim_hit.path_length = rng.uniform(0.0, 10.0);
-                    writers.get<SHiP::SimHit>().write(sim_hit);
+                    writers->get<SHiP::SimHit>().write(sim_hit);
 
                     switch (detector) {
                         case SHiP::detector_id::UpstreamTagger: {
                             SHiP::UBTHit hit;
                             hit.rec_hit = SHiP::from_sim_hit(sim_hit);
-                            writers.get<SHiP::UBTHit>().write(hit);
+                            writers->get<SHiP::UBTHit>().write(hit);
                             break;
                         }
                         case SHiP::detector_id::SurroundTagger: {
                             SHiP::SBTHit hit;
                             hit.rec_hit = SHiP::from_sim_hit(sim_hit);
-                            writers.get<SHiP::SBTHit>().write(hit);
+                            writers->get<SHiP::SBTHit>().write(hit);
                             break;
                         }
                         case SHiP::detector_id::Calorimeter: {
                             SHiP::CaloHit hit;
                             hit.rec_hit = SHiP::from_sim_hit(sim_hit);
-                            writers.get<SHiP::CaloHit>().write(hit);
+                            writers->get<SHiP::CaloHit>().write(hit);
                             break;
                         }
                         case SHiP::detector_id::TimingDetector: {
                             SHiP::TimeDetHit hit;
                             hit.rec_hit = SHiP::from_sim_hit(sim_hit);
-                            writers.get<SHiP::TimeDetHit>().write(hit);
+                            writers->get<SHiP::TimeDetHit>().write(hit);
                             break;
                         }
                         default:
@@ -163,6 +166,18 @@ int main(int argc, char* argv[]) {
             }
         }
     }
+
+    writers.reset();       // commits the RNTuples
+    file_service.reset();  // closes the file
+
+    // A stand-in for the record Shannon writes, so the smoke test can check
+    // that reconstruction copies its input's provenance. One event per PoT.
+    auto job = SHiP::io::make_job_provenance("make_test_input");
+    job.n_events_processed = n_events;
+    job.n_events_written = n_events;
+    job.n_events_requested = n_events;
+    job.pot = static_cast<double>(n_events);
+    SHiP::io::write_provenance(filename, job, {});
 
     std::printf("Wrote %lu events to %s\n", n_events, filename.c_str());
     return 0;

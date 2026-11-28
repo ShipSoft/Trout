@@ -194,12 +194,18 @@ target_link_libraries(
     PRIVATE
         phlex::module
         SHiP::DataModel
+        SHiP::DataModelIO
         ROOT::Hist
         ROOT::RIO
         ROOT::ROOTHistUtil
         ROOT::ROOTNTuple
         Boost::headers
         spdlog::spdlog
+)
+# Recorded in each output's provenance (include/io/provenance_on_close.hpp).
+target_compile_definitions(
+    rec_output_module
+    PRIVATE TROUT_VERSION="${PROJECT_VERSION}"
 )
 
 # Smoke-test input generator (build-only, not installed)
@@ -210,7 +216,13 @@ target_include_directories(
 )
 target_link_libraries(
     make_test_input
-    PRIVATE SHiP::DataModel ROOT::RIO ROOT::ROOTNTuple TBB::tbb SHiP::Random
+    PRIVATE
+        SHiP::DataModel
+        SHiP::DataModelIO
+        ROOT::RIO
+        ROOT::ROOTNTuple
+        TBB::tbb
+        SHiP::Random
 )
 
 # Install

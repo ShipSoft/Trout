@@ -18,6 +18,7 @@
 #include "detectors/surround_tagger/surround_tagger_histogrammer.hpp"
 #include "detectors/timing_detector/timing_detector_histogrammer.hpp"
 #include "detectors/upstream_tagger/upstream_tagger_histogrammer.hpp"
+#include "io/provenance_on_close.hpp"
 #include "io/typed_rntuple_writer.hpp"
 #include "phlex/core/product_selector.hpp"
 #include "phlex/module.hpp"
@@ -44,6 +45,7 @@
 #include <exception>
 #include <filesystem>  // NOLINT(build/c++17)
 #include <iterator>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <oneapi/tbb/enumerable_thread_specific.h>
@@ -58,6 +60,35 @@
 namespace SHiP::trout {
 
 namespace {
+
+// The RNTuple output plus its provenance record. The record is declared first,
+// so it is destroyed after the writer: it is appended once the reconstructed
+// objects are committed and the file is closed.
+class RecOutputWriter {
+   public:
+    RecOutputWriter(std::string const& filename, bool isSim, bool simParticles,
+                    ProvenanceConfig provenance)
+        : provenance_{filename, std::move(provenance)}, writer_{filename, isSim, simParticles} {}
+
+    template <typename Hit>
+    void write(std::vector<Hit> const& hits) {
+        // Every data cell carries each collection once; the tracks are the
+        // one counted.
+        if constexpr (std::is_same_v<Hit, SHiP::TrackFitResult>) {
+            provenance_.count_cell();
+        }
+        writer_.write(hits);
+    }
+
+    template <typename Hit>
+    void write_sim(std::shared_ptr<std::vector<Hit>> const& hits) {
+        writer_.write_sim(hits);
+    }
+
+   private:
+    ProvenanceOnClose provenance_;
+    HitRNTupleWriter writer_;
+};
 
 using HistD = ROOT::Experimental::RHist<double>;
 using FillerD = ROOT::Experimental::RHistConcurrentFiller<double>;
@@ -255,25 +286,36 @@ void register_rec_output(ModuleProxy const& m, phlex::configuration const& confi
         return;
     }
 
-    auto writer = m.make<HitRNTupleWriter>(rntuple_file, isSim, simParticles);
+    // What goes into the provenance record beyond the counts; phlex gives a
+    // module only its own block, so the workflow passes these on.
+    ProvenanceConfig provenance{
+        .run_info = config.get<std::string>("run_info", std::string{}),
+        .input_files = config.get<std::vector<std::string>>("input_files", {}),
+        .pot = config.get_if_present<double>("pot"),
+        .external_files = config.get<std::map<std::string, std::string>>("external_files", {}),
+    };
+    if (provenance.pot && !(*provenance.pot > 0.0)) {
+        throw std::runtime_error("rec_output_module: pot must be positive");
+    }
+
+    auto writer = m.make<RecOutputWriter>(rntuple_file, isSim, simParticles, std::move(provenance));
 
     register_writer(writer, "write_spectrometer_tracks",
-                    &HitRNTupleWriter::write<SHiP::TrackFitResult>, tracks);
-    register_writer(writer, "write_upstream_tagger", &HitRNTupleWriter::write<SHiP::UBTHit>,
+                    &RecOutputWriter::write<SHiP::TrackFitResult>, tracks);
+    register_writer(writer, "write_upstream_tagger", &RecOutputWriter::write<SHiP::UBTHit>,
                     ubt_reco);
-    register_writer(writer, "write_surround_tagger", &HitRNTupleWriter::write<SHiP::SBTHit>,
+    register_writer(writer, "write_surround_tagger", &RecOutputWriter::write<SHiP::SBTHit>,
                     sbt_reco);
-    register_writer(writer, "write_calorimeter", &HitRNTupleWriter::write<SHiP::CaloHit>,
-                    calo_reco);
-    register_writer(writer, "write_timing_detector", &HitRNTupleWriter::write<SHiP::TimeDetHit>,
+    register_writer(writer, "write_calorimeter", &RecOutputWriter::write<SHiP::CaloHit>, calo_reco);
+    register_writer(writer, "write_timing_detector", &RecOutputWriter::write<SHiP::TimeDetHit>,
                     time_det_reco);
 
     if (isSim) {
-        register_writer(writer, "write_sim_hits", &HitRNTupleWriter::write_sim<SHiP::SimHit>,
+        register_writer(writer, "write_sim_hits", &RecOutputWriter::write_sim<SHiP::SimHit>,
                         passthrough("sim_hits"));
         if (simParticles)
             register_writer(writer, "write_sim_particles",
-                            &HitRNTupleWriter::write_sim<SHiP::SimParticle>,
+                            &RecOutputWriter::write_sim<SHiP::SimParticle>,
                             passthrough("sim_particles"));
     }
 
