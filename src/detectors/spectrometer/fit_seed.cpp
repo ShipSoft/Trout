@@ -5,8 +5,8 @@
 #include "detectors/spectrometer/fit_seed.hpp"
 
 #include "detectors/spectrometer/SpectrometerCkf.hpp"
-#include "detectors/spectrometer/WindowContext.hpp"
 #include "detectors/spectrometer/TrackCandidate.hpp"
+#include "detectors/spectrometer/WindowContext.hpp"
 #include "detectors/spectrometer/generate_seeds.hpp"
 
 #include <Acts/Definitions/Units.hpp>
