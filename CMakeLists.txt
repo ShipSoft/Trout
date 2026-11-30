@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(trout VERSION 0.3.1 LANGUAGES CXX)
+project(trout VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,17 +16,29 @@ add_compile_options(-Wall -Wextra -Wno-missing-field-initializers)
 # Ensure plugin modules retain DT_NEEDED entries for all linked libraries,
 # even if no symbols are directly referenced at link time (e.g. ROOT
 # dictionary-only dependencies like SHiPDataModel's collection proxies).
-set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-as-needed")
-set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} -Wl,--no-as-needed")
+# Apple's linker has no --no-as-needed; its counterpart of --as-needed is
+# -dead_strip_dylibs (in conda-forge's LDFLAGS), so drop that instead.
+if(APPLE)
+    foreach(flags CMAKE_SHARED_LINKER_FLAGS CMAKE_MODULE_LINKER_FLAGS)
+        string(REPLACE "-Wl,-dead_strip_dylibs" "" ${flags} "${${flags}}")
+    endforeach()
+else()
+    set(CMAKE_SHARED_LINKER_FLAGS
+        "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-as-needed"
+    )
+    set(CMAKE_MODULE_LINKER_FLAGS
+        "${CMAKE_MODULE_LINKER_FLAGS} -Wl,--no-as-needed"
+    )
+endif()
 
 # Dependencies
 find_package(SHiPGeometry CONFIG REQUIRED)
 find_package(SHiPGeometryService 0.6 CONFIG REQUIRED)
 find_package(SHiPDataModel 0.6 REQUIRED)
-find_package(SHiPFieldService 0.5 REQUIRED COMPONENTS MapIO ActsAdapter)
+find_package(SHiPFieldService 0.6 REQUIRED COMPONENTS MapIO ActsAdapter)
 find_package(Acts 48 CONFIG REQUIRED)
 
-find_package(Boost REQUIRED COMPONENTS json)
+find_package(Boost REQUIRED)
 find_package(TBB REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(phlex 0.4.1 REQUIRED)
