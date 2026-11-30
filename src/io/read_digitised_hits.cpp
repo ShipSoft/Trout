@@ -272,9 +272,7 @@ class SharedWindows {
     void want_ids() { want_ids_ = true; }
 
     std::shared_ptr<std::vector<Hit>> hits(std::size_t i) { return take<&Window::hits>(i); }
-    std::shared_ptr<std::vector<std::uint64_t>> ids(std::size_t i) {
-        return take<&Window::ids>(i);
-    }
+    std::shared_ptr<std::vector<std::uint64_t>> ids(std::size_t i) { return take<&Window::ids>(i); }
 
    private:
     template <auto Half>
@@ -402,8 +400,7 @@ class DigitisedHitsSource final : public phlex::source {
                MakeFunction make_function) const {
         using namespace phlex::experimental;
         algorithm_name creator{identifier{kCreator}, identifier{"read_" + suffix}};
-        product_specification spec{std::move(creator), identifier{suffix},
-                                   make_type_id<Product>()};
+        product_specification spec{std::move(creator), identifier{suffix}, make_type_id<Product>()};
         if (!selector.match(spec, identifier{settings_.layer}, identifier{settings_.stage}))
             return;
         bundles.push_back(phlex::provider_bundle{
@@ -535,8 +532,7 @@ PHLEX_REGISTER_DRIVER(d, config) {
                     layer, input.layer()));
 
             std::size_t n_windows = input.windowing().size();
-            spdlog::info("read_digitised_hits: driver emits {} '{}' data cells", n_windows,
-                         layer);
+            spdlog::info("read_digitised_hits: driver emits {} '{}' data cells", n_windows, layer);
             if (max_spills && *max_spills < n_windows) {
                 spdlog::info(
                     "read_digitised_hits: max_spills limits this to the first {} of {} windows",
