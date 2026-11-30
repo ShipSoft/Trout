@@ -8,9 +8,9 @@ function(params)
     // Also read and write out sim_particles (only with simulation). Off by
     // default: aegir keeps every Geant4 particle, far more than all the hits.
     sim_particles: false,
-    // Process only the first max_spills time windows ("spill" data cells);
+    // Process only the first max_windows time windows ("window" data cells);
     // null processes every window the input spans.
-    max_spills: null,
+    max_windows: null,
     // Time windows: the width of the slice each window owns, and how far out
     // of time order (behind the latest hit read) an input hit may be. How
     // much context each detector gets around the owned slice is fixed per
@@ -38,13 +38,13 @@ function(params)
   {
     stage: stage,
     driver: {
-      // One "spill" data cell per time window of the input. The windows come
+      // One "window" data cell per time window of the input. The windows come
       // from rntuple_source below, which scans the file and is handed to the
       // driver (the same plugin) through uses_sources.
       cpp: 'read_digitised_hits',
       uses_sources: ['rntuple_source'],
-      layer: 'spill',
-    } + (if p.max_spills != null then { max_spills: p.max_spills } else {}),
+      layer: 'window',
+    } + (if p.max_windows != null then { max_windows: p.max_windows } else {}),
 
     sources: {
       rntuple_source: {
@@ -52,7 +52,7 @@ function(params)
         // A source's products need a stage of their own; keep it the job's.
         stage: stage,
         input_file: p.input_file,
-        layer: 'spill',
+        layer: 'window',
         simulation: p.simulation,
         sim_particles: p.sim_particles,
         step_ns: p.step_ns,
@@ -68,7 +68,7 @@ function(params)
     modules: {
       spectrometer_tracking: {
         cpp: 'spectrometer_tracking',
-        layer: 'spill',
+        layer: 'window',
         max_shared_hits: p.max_shared_hits,
       },
       rec_output: {
@@ -79,10 +79,10 @@ function(params)
       } + (if p.histo_file != null then { histo_file: p.histo_file } else {}),
     } + (
       if p.full_reco then {
-        upstream_tagger_reco: { cpp: 'upstream_tagger_reco', layer: 'spill' },
-        surround_tagger_reco: { cpp: 'surround_tagger_reco', layer: 'spill' },
-        calorimeter_reco: { cpp: 'calorimeter_reco', layer: 'spill' },
-        timing_detector_reco: { cpp: 'timing_detector_reco', layer: 'spill' },
+        upstream_tagger_reco: { cpp: 'upstream_tagger_reco', layer: 'window' },
+        surround_tagger_reco: { cpp: 'surround_tagger_reco', layer: 'window' },
+        calorimeter_reco: { cpp: 'calorimeter_reco', layer: 'window' },
+        timing_detector_reco: { cpp: 'timing_detector_reco', layer: 'window' },
       } else {}
     ),
   }

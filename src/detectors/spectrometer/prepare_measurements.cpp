@@ -7,7 +7,7 @@
 #include "acts_field_provider.hpp"
 #include "acts_geometry_provider.hpp"
 #include "detectors/spectrometer/HitUncertainty.hpp"
-#include "detectors/spectrometer/SpillContext.hpp"
+#include "detectors/spectrometer/WindowContext.hpp"
 #include "io/StrawTiming.hpp"
 
 #include <Acts/Geometry/GeometryContext.hpp>
@@ -34,8 +34,8 @@ void register_prepare_measurements(ModuleProxy const& m,
          [](std::shared_ptr<std::vector<SHiP::StrawTubesHit>> const& ip,
             std::shared_ptr<std::vector<std::uint64_t>> const& ids, TimeWindow const& window,
             std::shared_ptr<DetectorGeometry> const& detector,
-            std::shared_ptr<DetectorField> const& field) -> std::shared_ptr<SpillContext> {
-             auto ctx = std::make_shared<SpillContext>();
+            std::shared_ptr<DetectorField> const& field) -> std::shared_ptr<WindowContext> {
+             auto ctx = std::make_shared<WindowContext>();
              ctx->window = window;
              ctx->seedTimeLo = window.own_lo - kStrawSeedMarginNs;
              ctx->seedTimeHi = window.own_hi + kStrawSeedMarginNs;
@@ -66,7 +66,7 @@ void register_prepare_measurements(ModuleProxy const& m,
                 .creator = "tracking_geometry", .layer = "job", .suffix = "detector"},
             phlex::product_selector{
                 .creator = "spectrometer_field", .layer = "job", .suffix = "field"})
-        .output_product_suffixes("spill_context");
+        .output_product_suffixes("window_context");
 }
 
 }  // namespace SHiP::trout

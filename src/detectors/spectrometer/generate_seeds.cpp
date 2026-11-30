@@ -25,7 +25,7 @@ namespace {
 
 // Minimum cos(angle from the beam/z axis) a station1->station2 pair's
 // implied direction must have to be considered a plausible seed. With
-// hundreds of hits per station in a busy spill, blind time-coincidence
+// hundreds of hits per station in a busy window, blind time-coincidence
 // pairing alone produces massive combinatorial background — diagnostics
 // showed "seed" directions up to ~65 degrees off-axis, landing tens of
 // meters away from station 3 (which is only ever a few meters across).
@@ -33,7 +33,7 @@ namespace {
 // acceptance cut — tighten or loosen based on how it affects yield.
 constexpr double kMinForwardCosine = 0.9;
 
-// unfold's "Object": built once per spill from SpillContext, holds the
+// unfold's "Object": built once per window from WindowContext, holds the
 // station-1/station-2 hit index lists, and does the "find the next
 // time-coincident, forward-going pair" scan itself. phlex's unfold calls
 // its predicate and unfold function once per *produced* child — there's no
@@ -42,7 +42,7 @@ constexpr double kMinForwardCosine = 0.9;
 // (or none)", pre-scanned here and after each produced seed.
 class SeedGenObject {
    public:
-    explicit SeedGenObject(std::shared_ptr<SpillContext> const& ctx) : ctx_{ctx} {
+    explicit SeedGenObject(std::shared_ptr<WindowContext> const& ctx) : ctx_{ctx} {
         if (!ctx_ || !ctx_->measurements)
             return;
 
@@ -133,7 +133,7 @@ class SeedGenObject {
             w.index, w.own_lo, w.own_hi, meas.size(), hits1_.size(), hits2_.size(), pairs);
     }
 
-    std::shared_ptr<SpillContext> ctx_;
+    std::shared_ptr<WindowContext> ctx_;
     std::vector<ActsExamples::Index> hits1_;
     std::vector<ActsExamples::Index> hits2_;
 };
@@ -152,7 +152,7 @@ void register_generate_seeds(ModuleProxy const& m, phlex::experimental::identifi
          },
          seedLayerName, phlex::concurrency::unlimited)
         .input_family(phlex::product_selector{
-            .creator = "prepare_measurements", .layer = layer, .suffix = "spill_context"})
+            .creator = "prepare_measurements", .layer = layer, .suffix = "window_context"})
         .output_product_suffixes("seed_hit_pair");
 }
 

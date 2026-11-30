@@ -10,8 +10,8 @@
 namespace SHiP::trout {
 
 // fit_seed (seed layer, transform): takes one seed (a SeedHitPair) and the
-// SpillContext of the spill it came from (a spill-layer input, which phlex
-// hands to every seed of that spill), runs ckf.findCandidateHits() for just
+// WindowContext of the window it came from (a window-layer input, which phlex
+// hands to every seed of that window), runs ckf.findCandidateHits() for just
 // that seed, and refits every surviving
 // CKF candidate branch (SpectrometerCkf::refit(), a real
 // forward+backward-smoothed Acts::KalmanFitter — the CKF exploration itself

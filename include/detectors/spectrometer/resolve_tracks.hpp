@@ -35,9 +35,9 @@ std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> con
                                                  TimeWindow const& window,
                                                  std::size_t maxSharedHits);
 
-// collect_tracks (fold, seed layer -> spill layer): gathers every seed's
-// track_candidates into one vector per spill (time window).
-// resolve_tracks (spill layer, transform): that vector + the SpillContext's
+// collect_tracks (fold, seed layer -> window layer): gathers every seed's
+// track_candidates into one vector per time window.
+// resolve_tracks (window layer, transform): that vector + the WindowContext's
 // window -> the window's final track_fit_result vector, via resolve_tracks()
 // above.
 void register_resolve_tracks(ModuleProxy const& m, std::string const& layerName,

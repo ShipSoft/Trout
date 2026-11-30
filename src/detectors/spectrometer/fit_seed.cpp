@@ -5,7 +5,7 @@
 #include "detectors/spectrometer/fit_seed.hpp"
 
 #include "detectors/spectrometer/SpectrometerCkf.hpp"
-#include "detectors/spectrometer/SpillContext.hpp"
+#include "detectors/spectrometer/WindowContext.hpp"
 #include "detectors/spectrometer/TrackCandidate.hpp"
 #include "detectors/spectrometer/generate_seeds.hpp"
 
@@ -37,7 +37,7 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
     m.transform(
          "fit_seed",
          [](SeedHitPair const& pair,
-            std::shared_ptr<SpillContext> const& ctx) -> std::vector<TrackCandidate> {
+            std::shared_ptr<WindowContext> const& ctx) -> std::vector<TrackCandidate> {
              std::vector<TrackCandidate> results;
              if (!ctx || !ctx->measurements || !ctx->ckf)
                  return results;
@@ -71,7 +71,7 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
             phlex::product_selector{
                 .creator = "generate_seeds", .layer = seedLayer, .suffix = "seed_hit_pair"},
             phlex::product_selector{
-                .creator = "prepare_measurements", .layer = layer, .suffix = "spill_context"})
+                .creator = "prepare_measurements", .layer = layer, .suffix = "window_context"})
         .output_product_suffixes("track_candidates");
 }
 

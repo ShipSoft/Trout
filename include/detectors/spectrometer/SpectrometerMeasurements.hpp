@@ -40,8 +40,8 @@ namespace SHiP::trout {
 class SpectrometerMeasurements {
    public:
     struct Measurement {
-        // Non-owning; points into the TrackingGeometry that SpillContext
-        // keeps alive alongside this container (see SpillContext.hpp).
+        // Non-owning; points into the TrackingGeometry that WindowContext
+        // keeps alive alongside this container (see WindowContext.hpp).
         const Acts::Surface* surface = nullptr;
         Acts::Vector3 global;  // kept alongside local for seed construction
         Acts::Vector2 local;

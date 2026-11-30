@@ -13,8 +13,8 @@
 namespace SHiP::trout {
 
 // Output of prepare_measurements, shared read-only by every seed spawned
-// from the same spill (time window).
-struct SpillContext {
+// from the same time window.
+struct WindowContext {
     std::shared_ptr<SpectrometerMeasurements> measurements;
     std::shared_ptr<SpectrometerCkf> ckf;
     TimeWindow window;

@@ -52,7 +52,7 @@ find_package(SHiPRandom 0.4 REQUIRED)
 
 # Digitised (flat, record-per-hit) file reader plugin: a phlex source that
 # provides the hits a time window at a time, and the driver that emits one
-# "spill" data cell per window of that source.
+# "window" data cell per window of that source.
 add_library(
     read_digitised_hits
     MODULE
@@ -134,7 +134,7 @@ add_library(
     include/io/StrawTiming.hpp
     include/io/TimeWindow.hpp
     include/PhlexModuleProxy.hpp
-    include/detectors/spectrometer/SpillContext.hpp
+    include/detectors/spectrometer/WindowContext.hpp
     include/detectors/spectrometer/SpectrometerCkf.hpp
     include/detectors/spectrometer/SpectrometerMeasurements.hpp
     include/IndexSourceLink.hpp

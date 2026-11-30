@@ -7,19 +7,19 @@
 // Splits pattern recognition into phlex-native stages so per-seed work is
 // parallelized by the framework's own scheduling, instead of a single
 // serial loop inside one transform (contrast keep_tracks.cpp, which does
-// everything for a whole spill in one call). Each stage's implementation
+// everything for a whole window in one call). Each stage's implementation
 // lives in its own file — this one just wires them together, in order:
 //
-//   1. prepare_measurements.{hpp,cpp} — spill layer, transform.
-//        straw_tubes_hits + tracking_geometry -> SpillContext, built once
-//        per spill and shared read-only by every seed below.
-//   2. generate_seeds.{hpp,cpp} — spill layer, unfold -> "seed" layer.
+//   1. prepare_measurements.{hpp,cpp} — window layer, transform.
+//        straw_tubes_hits + tracking_geometry -> WindowContext, built once
+//        per window and shared read-only by every seed below.
+//   2. generate_seeds.{hpp,cpp} — window layer, unfold -> "seed" layer.
 //        Seeding: pairs station-1/station-2 hits into candidate seeds.
 //   3. fit_seed.{hpp,cpp} — seed layer, transform.
 //        Finding (CKF pattern recognition) + fitting (KalmanFitter) for
 //        one seed at a time.
-//   4. resolve_tracks.{hpp,cpp} — seed layer -> spill layer, fold +
-//        transform. Gathers the spill's tracks, removes duplicates and keeps
+//   4. resolve_tracks.{hpp,cpp} — seed layer -> window layer, fold +
+//        transform. Gathers the window's tracks, removes duplicates and keeps
 //        the ones this (overlapping) time window owns.
 //
 // See each header for what that stage actually does, and SpectrometerCkf.hpp

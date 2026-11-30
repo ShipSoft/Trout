@@ -7,7 +7,7 @@
 // Reads shannon's digitised-hit output (one RNTuple per detector type, each
 // a flat record-per-hit stream — SHiP has no discrete "event", just a
 // continuous hit stream, so there's no on-disk event boundary) and cuts it
-// into time windows (see io/TimeWindow.hpp), one per "spill"-layer
+// into time windows (see io/TimeWindow.hpp), one per "window"-layer
 // data cell. Each detector's hit collection for a window is its own typed
 // product, plus a pass-through copy of the raw SimHits (and, with
 // sim_particles: true, SimParticles).
@@ -509,14 +509,14 @@ PHLEX_REGISTER_SOURCE(s, config) {
 // Emits one data cell per time window of the source named in the driver
 // block's uses_sources, so the count comes straight from the source's scan.
 PHLEX_REGISTER_DRIVER(d, config) {
-    auto const layer = config.get<std::string>("layer", std::string{"spill"});
+    auto const layer = config.get<std::string>("layer", std::string{"window"});
 
     // Optional cap, to process just the first part of the input.
-    std::optional<std::size_t> max_spills;
-    if (auto const cap = config.get_if_present<std::int64_t>("max_spills")) {
+    std::optional<std::size_t> max_windows;
+    if (auto const cap = config.get_if_present<std::int64_t>("max_windows")) {
         if (*cap < 1)
-            throw std::invalid_argument("read_digitised_hits: driver max_spills must be >= 1");
-        max_spills = static_cast<std::size_t>(*cap);
+            throw std::invalid_argument("read_digitised_hits: driver max_windows must be >= 1");
+        max_windows = static_cast<std::size_t>(*cap);
     }
 
     // phlex matches the first parameter's type exactly, so the cursor (a cheap,
@@ -524,7 +524,7 @@ PHLEX_REGISTER_DRIVER(d, config) {
     // second, from uses_sources.
     return d.driver(
         phlex::fixed_hierarchy{std::vector<std::vector<std::string>>{{"job", layer}}},
-        [layer, max_spills](phlex::data_cell_cursor job, DigitisedHitsSource const& input) {
+        [layer, max_windows](phlex::data_cell_cursor job, DigitisedHitsSource const& input) {
             if (input.layer() != layer)
                 throw std::invalid_argument(std::format(
                     "read_digitised_hits: the driver emits '{}' data cells but its source "
@@ -533,11 +533,11 @@ PHLEX_REGISTER_DRIVER(d, config) {
 
             std::size_t n_windows = input.windowing().size();
             spdlog::info("read_digitised_hits: driver emits {} '{}' data cells", n_windows, layer);
-            if (max_spills && *max_spills < n_windows) {
+            if (max_windows && *max_windows < n_windows) {
                 spdlog::info(
-                    "read_digitised_hits: max_spills limits this to the first {} of {} windows",
-                    *max_spills, n_windows);
-                n_windows = *max_spills;
+                    "read_digitised_hits: max_windows limits this to the first {} of {} windows",
+                    *max_windows, n_windows);
+                n_windows = *max_windows;
             }
             for (std::size_t i = 0; i < n_windows; ++i)
                 job.yield_child(layer, i);

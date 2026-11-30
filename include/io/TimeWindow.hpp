@@ -5,7 +5,7 @@
 // TimeWindow.hpp — the time windows reconstruction runs over.
 //
 // SHiP has no discrete events, so read_digitised_hits cuts the continuous hit
-// stream into time windows, one per data cell of the "spill" layer. Each
+// stream into time windows, one per data cell of the "window" layer. Each
 // window *owns* a slice [own_lo, own_hi) of the time axis, of width S (the
 // step). The owned slices tile the time axis (the first one extends to -inf,
 // the last one to +inf), so anything assigned by "which window owns its time"

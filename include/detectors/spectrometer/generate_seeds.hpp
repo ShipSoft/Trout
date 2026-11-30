@@ -6,7 +6,7 @@
 
 #include "GeometryContainers.hpp"
 #include "PhlexModuleProxy.hpp"
-#include "SpillContext.hpp"
+#include "WindowContext.hpp"
 #include "phlex/core/product_selector.hpp"
 
 #include <string>
@@ -14,16 +14,16 @@
 namespace SHiP::trout {
 
 // generate_seeds' per-child output, a single seed's identity: two hit
-// indices into SpillContext::measurements (one at station 1, one at station
-// 2). fit_seed takes it together with the spill's SpillContext and rebuilds
+// indices into WindowContext::measurements (one at station 1, one at station
+// 2). fit_seed takes it together with the window's WindowContext and rebuilds
 // the actual BoundTrackParameters via makeSeedFromHitPair.
 struct SeedHitPair {
     ActsExamples::Index idx0{0};
     ActsExamples::Index idx1{0};
 };
 
-// generate_seeds (spill layer, unfold): walks every station-1/station-2 hit
-// pair in the spill, applying a time-coincidence + forward-direction cut,
+// generate_seeds (window layer, unfold): walks every station-1/station-2 hit
+// pair in the window, applying a time-coincidence + forward-direction cut,
 // and spawns one "seed"-layer child data cell per surviving pair. No static
 // `total` is declared for the "seed" layer — phlex::unfold sizes it
 // dynamically at runtime.

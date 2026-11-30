@@ -4,7 +4,7 @@
 
 #include "detectors/spectrometer/resolve_tracks.hpp"
 
-#include "detectors/spectrometer/SpillContext.hpp"
+#include "detectors/spectrometer/WindowContext.hpp"
 
 #include <tuple>
 
@@ -106,7 +106,7 @@ void register_resolve_tracks(ModuleProxy const& m, std::string const& layerName,
          "resolve_tracks",
          [maxSharedHits](
              std::vector<TrackCandidate> const& candidates,
-             std::shared_ptr<SpillContext> const& ctx) -> std::vector<SHiP::TrackFitResult> {
+             std::shared_ptr<WindowContext> const& ctx) -> std::vector<SHiP::TrackFitResult> {
              if (!ctx)
                  return {};
              return resolve_tracks(candidates, ctx->window, maxSharedHits);
@@ -116,7 +116,7 @@ void register_resolve_tracks(ModuleProxy const& m, std::string const& layerName,
             phlex::product_selector{
                 .creator = "collect_tracks", .layer = layer, .suffix = "track_candidates"},
             phlex::product_selector{
-                .creator = "prepare_measurements", .layer = layer, .suffix = "spill_context"})
+                .creator = "prepare_measurements", .layer = layer, .suffix = "window_context"})
         .output_product_suffixes("track_fit_result");
 }
 
