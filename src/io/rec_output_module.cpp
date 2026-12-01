@@ -215,16 +215,16 @@ void register_rec_output(ModuleProxy const& m, phlex::configuration const& confi
     };
 
     auto passthrough = [&](char const* suffix) {
-        return selector("rntuple_source", "spill", suffix);
+        return selector("rntuple_source", "window", suffix);
     };
 
     // The reconstructed collections, each named once: the noop observer, the
     // RNTuple writers and the histogrammers below all take them from here.
-    auto const tracks = selector("fit_seed", "seed", "track_fit_result");
-    auto const ubt_reco = selector("upstream_tagger_reco", "spill", "upstream_tagger_reco");
-    auto const sbt_reco = selector("surround_tagger_reco", "spill", "surround_tagger_reco");
-    auto const calo_reco = selector("calorimeter_reco", "spill", "calorimeter_reco");
-    auto const time_det_reco = selector("timing_detector_reco", "spill", "timing_detector_reco");
+    auto const tracks = selector("resolve_tracks", "window", "track_fit_result");
+    auto const ubt_reco = selector("upstream_tagger_reco", "window", "upstream_tagger_reco");
+    auto const sbt_reco = selector("surround_tagger_reco", "window", "surround_tagger_reco");
+    auto const calo_reco = selector("calorimeter_reco", "window", "calorimeter_reco");
+    auto const time_det_reco = selector("timing_detector_reco", "window", "timing_detector_reco");
 
     // Registers a phlex observer under `name`, wired to the single
     // `sel` input selector — collapses the repeated
