@@ -5,6 +5,7 @@
 #pragma once
 
 #include <Acts/Definitions/Algebra.hpp>
+#include <Acts/Definitions/Units.hpp>
 #include <Acts/EventData/VectorMultiTrajectory.hpp>
 #include <Acts/EventData/VectorTrackContainer.hpp>
 #include <Acts/Geometry/GeometryContext.hpp>
@@ -13,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 namespace SHiP::trout {
@@ -39,7 +41,9 @@ inline TrackFitResult fromActsFitResult(
     result.q_over_p = params[Acts::eBoundQOverP];
     result.phi = params[Acts::eBoundPhi];
     result.theta = params[Acts::eBoundTheta];
-    result.time = params[Acts::eBoundTime];
+    // Fitted time at the reference surface (same state as q/p, phi, theta);
+    // the per-measurement times are in the *_t vectors below.
+    result.time = params[Acts::eBoundTime] / Acts::UnitConstants::ns;
 
     // ref_loc used to be {loc0, loc1, 0.0} — the LOCAL position on the
     // reference surface with a dead placeholder third component, not a
@@ -70,19 +74,31 @@ inline TrackFitResult fromActsFitResult(
             return true;
         }
 
-        auto meas = ts.template calibrated<2>();
+        // loc0/loc1 come first whether or not the state also measures time
+        // (the refit's calibratorWithTime adds it as a third coordinate).
+        auto const meas = ts.effectiveCalibrated();
         auto smooth = ts.smoothed();
 
         Acts::Vector2 fitted;
         fitted << smooth[Acts::eBoundLoc0], smooth[Acts::eBoundLoc1];
+        double const fittedTime = smooth[Acts::eBoundTime] / Acts::UnitConstants::ns;
+        // The measured time is the third coordinate when the state has one
+        // (refit's calibratorWithTime); NaN otherwise, so the time vectors
+        // stay aligned with the x/y ones.
+        double const inputTime = ts.calibratedSize() == 3
+                                     ? meas[2] / Acts::UnitConstants::ns
+                                     : std::numeric_limits<double>::quiet_NaN();
 
-        Acts::Vector2 residual = meas - fitted;
+        Acts::Vector2 residual = Acts::Vector2{meas[0], meas[1]} - fitted;
         result.input_measurements_x.push_back(meas[0]);
         result.input_measurements_y.push_back(meas[1]);
+        result.input_measurements_t.push_back(inputTime);
         result.fitted_measurements_x.push_back(fitted[0]);
         result.fitted_measurements_y.push_back(fitted[1]);
+        result.fitted_measurements_t.push_back(fittedTime);
         result.residuals_x.push_back(residual[0]);
         result.residuals_y.push_back(residual[1]);
+        result.residuals_t.push_back(inputTime - fittedTime);
         return true;
     });
     result.n_meas = static_cast<std::int32_t>(result.input_measurements_x.size());

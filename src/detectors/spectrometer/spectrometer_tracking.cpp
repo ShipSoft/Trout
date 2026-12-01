@@ -26,15 +26,21 @@
 // for the underlying ACTS track-finding/fitting engine all of them share.
 //
 // Configuration:
-//   max_shared_hits (default 1) tracks sharing more hits than this are
-//                   duplicates, and only the best of them is kept.
-// The straw-tube time constants (hit time selection, seed margin, and so the
-// straw hits each window gets) are fixed in io/StrawTiming.hpp.
+//   max_shared_hits  (default 1) tracks sharing more hits than this are
+//                    duplicates, and only the best of them is kept.
+//   seed_time_cut_ns (default 5) how far apart a station-1/station-2 pair's
+//                    times may be, after subtracting the flight time between
+//                    them, to make a seed. At most the CKF time gate
+//                    (kStrawHitTimeSelectionNs). It changes no margin or
+//                    padding, so unlike those it can be configured.
+// The CKF time gate, and the seed margins and straw padding derived from it,
+// are fixed in io/StrawTiming.hpp.
 
 #include "detectors/spectrometer/fit_seed.hpp"
 #include "detectors/spectrometer/generate_seeds.hpp"
 #include "detectors/spectrometer/prepare_measurements.hpp"
 #include "detectors/spectrometer/resolve_tracks.hpp"
+#include "io/StrawTiming.hpp"
 #include "phlex/module.hpp"
 
 #include <cstddef>
@@ -49,8 +55,13 @@ PHLEX_REGISTER_ALGORITHMS(m, config) {
     auto const maxSharedHits = config.get<int>("max_shared_hits", 1);
     if (maxSharedHits < 0)
         throw std::invalid_argument("spectrometer_tracking: max_shared_hits must be >= 0");
+    auto const seedTimeCutNs = config.get<double>("seed_time_cut_ns", 5.0);
+    if (!(seedTimeCutNs > 0.0 && seedTimeCutNs <= SHiP::trout::kStrawHitTimeSelectionNs))
+        throw std::invalid_argument(
+            "spectrometer_tracking: seed_time_cut_ns must be > 0 and at most the CKF time gate "
+            "(kStrawHitTimeSelectionNs, io/StrawTiming.hpp)");
 
-    SHiP::trout::register_prepare_measurements(m, layer);
+    SHiP::trout::register_prepare_measurements(m, layer, seedTimeCutNs);
     SHiP::trout::register_generate_seeds(m, layer, seedLayerName);
     SHiP::trout::register_fit_seed(m, layer, seedLayer);
     SHiP::trout::register_resolve_tracks(m, layerName, seedLayer,

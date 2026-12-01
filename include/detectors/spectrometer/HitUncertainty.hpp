@@ -43,10 +43,15 @@ struct HitUncertaintyContext {
 // need to change.
 Acts::SquareMatrix2 hitCovariance(HitUncertaintyContext const& context);
 
-// This is the time window for the track making. Is a reflection of the time resolution of the
-// straw tubes so goes here. This is the size of the cut for making the seeds and then the
-// subsequent tracks.
-// Defined in ns in io/StrawTiming.hpp, shared with the time window reader.
+// Per-hit time variance, in ACTS units, for the refit's time measurement
+// (SpectrometerMeasurements::calibratorWithTime). Placeholder like
+// hitCovariance(): see HitUncertainty.cpp.
+double hitTimeVariance(HitUncertaintyContext const& context);
+
+// The CKF time gate (SpectrometerMeasurements::selectNearestInTimeGate) and the
+// seed's time prior (SpectrometerCkf), in ACTS units. An acceptance window, not
+// the straw time resolution (hitTimeVariance() above). Defined in ns in
+// io/StrawTiming.hpp, shared with the time window reader.
 inline constexpr double strawHitTimeSelection = kStrawHitTimeSelectionNs * Acts::UnitConstants::ns;
 
 }  // namespace SHiP::trout

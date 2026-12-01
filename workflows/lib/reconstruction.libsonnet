@@ -19,6 +19,11 @@ function(params)
     max_lag_ns: 1000,
     // Tracks sharing more hits than this are duplicates; the best is kept.
     max_shared_hits: 1,
+    // Seeds pair station-1/station-2 hits whose times agree within this, after
+    // subtracting the flight time between them. At most the CKF time gate
+    // (io/StrawTiming.hpp). 5 ns suits today's MC: shannon doesn't smear straw
+    // times, so a track's hits differ only by flight time.
+    seed_time_cut_ns: 5,
     // Path to shannon's digitised-hit output (or a make_test_input file).
     input_file: error 'input_file is required',
     db_file: '../geometry/my_ship_geometry.db',
@@ -70,6 +75,7 @@ function(params)
         cpp: 'spectrometer_tracking',
         layer: 'window',
         max_shared_hits: p.max_shared_hits,
+        seed_time_cut_ns: p.seed_time_cut_ns,
       },
       rec_output: {
         cpp: 'rec_output_module',

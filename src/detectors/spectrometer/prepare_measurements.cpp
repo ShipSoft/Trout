@@ -20,25 +20,33 @@
 
 namespace SHiP::trout {
 
-// A track seeded anywhere in the seed range (owned slice +- the seed margin)
-// can use hits up to the hit time selection beyond its seed, on either side,
-// so the straw tubes' padded range must cover all of them.
-static_assert(kStrawTubesPadding.before_ns >= kStrawSeedMarginNs + kStrawHitTimeSelectionNs &&
-                  kStrawTubesPadding.after_ns >= kStrawSeedMarginNs + kStrawHitTimeSelectionNs,
+// A track seeded anywhere in the seed range (owned slice widened by the seed
+// margins) can use hits up to the hit time selection beyond its seed, on
+// either side, so the straw tubes' padded range must cover all of them.
+static_assert(kStrawTubesPadding.before_ns >= kStrawSeedMarginBeforeNs + kStrawHitTimeSelectionNs &&
+                  kStrawTubesPadding.after_ns >= kStrawSeedMarginAfterNs + kStrawHitTimeSelectionNs,
               "straw-tube time padding doesn't cover every hit a margin-seeded track can use");
 
+// resolve_tracks decides each owned track from the candidates that clash with
+// it, so the owner must seed all of them (derivation in io/StrawTiming.hpp).
+static_assert(kStrawSeedMarginBeforeNs >= kStrawHitTimeSelectionNs &&
+                  kStrawSeedMarginAfterNs >= 3.0 * kStrawHitTimeSelectionNs,
+              "seed margins don't cover every candidate that can clash with an owned track");
+
 void register_prepare_measurements(ModuleProxy const& m,
-                                   phlex::experimental::identifier const& layer) {
+                                   phlex::experimental::identifier const& layer,
+                                   double seedTimeCutNs) {
     m.transform(
          "prepare_measurements",
-         [](std::shared_ptr<std::vector<SHiP::StrawTubesHit>> const& ip,
+         [seedTimeCutNs](std::shared_ptr<std::vector<SHiP::StrawTubesHit>> const& ip,
             std::shared_ptr<std::vector<std::uint64_t>> const& ids, TimeWindow const& window,
             std::shared_ptr<DetectorGeometry> const& detector,
             std::shared_ptr<DetectorField> const& field) -> std::shared_ptr<WindowContext> {
              auto ctx = std::make_shared<WindowContext>();
              ctx->window = window;
-             ctx->seedTimeLo = window.own_lo - kStrawSeedMarginNs;
-             ctx->seedTimeHi = window.own_hi + kStrawSeedMarginNs;
+             ctx->seedTimeLo = window.own_lo - kStrawSeedMarginBeforeNs;
+             ctx->seedTimeHi = window.own_hi + kStrawSeedMarginAfterNs;
+             ctx->seedTimeCut = seedTimeCutNs;
 
              if (!ip || !ids || !detector || !detector->trackingGeometry || !field || !field->field)
                  return ctx;

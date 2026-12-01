@@ -22,15 +22,22 @@ namespace SHiP::trout {
 //   1. Rank the candidates: successful fits first, then more hits, then lower
 //      chi2/ndf (remaining ties broken by hit ids and track parameters, so the
 //      result doesn't depend on the order the seeds were processed in).
-//   2. Greedily accept them in that order, rejecting any candidate that
-//      shares more than maxSharedHits hits with one already accepted, or has
-//      exactly the same hits as one.
-//   3. Of the accepted tracks, return those whose time (earliest hit) the
-//      window owns.
+//      Every candidate has 4 hits today (one per station), so in practice
+//      the ranking is by chi2/ndf.
+//   2. Keep a candidate unless some better-ranked candidate clashes with it:
+//      shares more than maxSharedHits hits with it, or has exactly the same
+//      hits. Whether that better candidate is itself kept doesn't matter.
+//   3. Of the kept tracks, return those whose time (earliest hit) the window
+//      owns.
 //
-// Step 2 runs over every track the window found, including ones another
-// window owns, so that a clash across a window boundary is seen — and
-// decided the same way — by both windows.
+// Step 2 is deliberately local, not a greedy pass: a track's fate depends
+// only on the candidates that clash with it, not on a chain of clashes
+// through them. The owner window seeds every candidate that can clash with a
+// track it owns (the seed margins in io/StrawTiming.hpp are derived for
+// this), so it decides each track exactly as any window seeing those
+// candidates would, and every track is written once or, if out-ranked by a
+// clashing candidate, not at all. The price is over-suppression in chains:
+// if C beats B and B beats A, A is dropped even though B is too.
 std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> const& candidates,
                                                  TimeWindow const& window,
                                                  std::size_t maxSharedHits);

@@ -46,7 +46,10 @@ class SpectrometerMeasurements {
         Acts::Vector3 global;  // kept alongside local for seed construction
         Acts::Vector2 local;
         Acts::SquareMatrix2 covariance;
-        double time;  // ns, for the time-coincidence cut in seeding
+        // ACTS units (hit.time [ns] * Acts::UnitConstants::ns): for the seed
+        // coincidence, the CKF time gate, and the refit's time measurement.
+        double time;
+        double timeVariance;  // ACTS units, see hitTimeVariance()
         // The hit's id across the whole input (its entry in the straw-tube
         // RNTuple), the same in every window it appears in.
         std::uint64_t hitId;
@@ -90,10 +93,12 @@ class SpectrometerMeasurements {
             if (!locRes.ok())
                 continue;
             double const time = hit.time * Acts::UnitConstants::ns;
-            auto const cov = hitCovariance(HitUncertaintyContext{global, time});
+            HitUncertaintyContext const uncertaintyContext{global, time};
+            auto const cov = hitCovariance(uncertaintyContext);
+            auto const timeVariance = hitTimeVariance(uncertaintyContext);
             auto const idx = static_cast<ActsExamples::Index>(m_measurements.size());
-            m_measurements.push_back(
-                Measurement{best, global, locRes.value(), cov, time, hitIds[h]});
+            m_measurements.push_back(Measurement{best, global, locRes.value(), cov, time,
+                                                 timeVariance, hitIds[h]});
             m_sourceLinks.emplace(best->geometryId(), idx);
         }
     }
@@ -120,6 +125,24 @@ class SpectrometerMeasurements {
         // uncalibrated source link at all — findCandidateHits() (SpectrometerCkf.hpp)
         // needs it to recover which measurement index a CKF-found state
         // corresponds to.
+        ts.setUncalibratedSourceLink(Acts::SourceLink{sl});
+    }
+
+    // As calibrator(), plus the hit's time as a third measured coordinate, so
+    // the fit has a time to fit. Used by the refit only: the CKF keeps
+    // calibrator() and selects hits by its +-strawHitTimeSelection gate.
+    template <typename trajectory_t>
+    void calibratorWithTime(const Acts::GeometryContext&, const Acts::CalibrationContext&,
+                            const Acts::SourceLink& sl,
+                            typename trajectory_t::TrackStateProxy ts) const {
+        auto const& m = m_measurements[sl.get<IndexSourceLink>().index()];
+        Acts::Vector3 const value{m.local[0], m.local[1], m.time};
+        Acts::SquareMatrix3 cov = Acts::SquareMatrix3::Zero();
+        cov.topLeftCorner<2, 2>() = m.covariance;
+        cov(2, 2) = m.timeVariance;
+        ts.allocateCalibrated(value, cov);
+        ts.setProjectorSubspaceIndices(
+            std::array{Acts::eBoundLoc0, Acts::eBoundLoc1, Acts::eBoundTime});
         ts.setUncalibratedSourceLink(Acts::SourceLink{sl});
     }
 

@@ -80,7 +80,10 @@ inline std::optional<Acts::BoundTrackParameters> makeSeedFromHitPair(
     double const sLoc = 27.5 * Acts::UnitConstants::mm;
     cov(Acts::eBoundLoc0, Acts::eBoundLoc0) = sLoc * sLoc;
     cov(Acts::eBoundLoc1, Acts::eBoundLoc1) = sLoc * sLoc;
-    double const sT = 1.0 * Acts::UnitConstants::ns;
+    // Loose, so the refit's time comes from its hits' time measurements
+    // (calibratorWithTime), not from this seed hit. Doesn't affect the CKF:
+    // it doesn't measure time, and no other parameter depends on it.
+    double const sT = strawHitTimeSelection;
     cov(Acts::eBoundTime, Acts::eBoundTime) = sT * sT;
     double const sAng = 0.275;
     cov(Acts::eBoundPhi, Acts::eBoundPhi) = sAng * sAng;
@@ -244,8 +247,9 @@ class SpectrometerCkf {
         Acts::KalmanFitterExtensions<Trajectory> ext;
         ext.surfaceAccessor.template connect<&MeasurementSurfaceAccessor::operator()>(
             &surfaceAccessor);
-        ext.calibrator.template connect<&SpectrometerMeasurements::calibrator<Trajectory>>(
-            &measurements);
+        ext.calibrator
+            .template connect<&SpectrometerMeasurements::calibratorWithTime<Trajectory>>(
+                &measurements);
         ext.updater.template connect<&Acts::GainMatrixUpdater::operator()<Trajectory>>(&kfUpdater);
         ext.smoother.template connect<&Acts::GainMatrixSmoother::operator()<Trajectory>>(
             &kfSmoother);

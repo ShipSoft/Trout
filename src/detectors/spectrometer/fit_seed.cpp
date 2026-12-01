@@ -52,8 +52,8 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
                  if (hits.size() < kMinHitsPerTrack)
                      continue;
                  TrackCandidate candidate{ctx->ckf->refit(*seed, *ctx->measurements, hits), {}};
-                 // The track's time is its earliest hit's, which is also what
-                 // resolve_tracks assigns it to a window by.
+                 // Owned by its earliest hit's time (see TrackCandidate);
+                 // the fitted times are in fit.fitted_measurements_t.
                  double earliest = std::numeric_limits<double>::infinity();
                  candidate.hitIds.reserve(hits.size());
                  for (auto const idx : hits) {
@@ -61,7 +61,7 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
                      earliest = std::min(earliest, meas[idx].time);
                  }
                  std::ranges::sort(candidate.hitIds);
-                 candidate.fit.time = earliest / Acts::UnitConstants::ns;
+                 candidate.ownTime = earliest / Acts::UnitConstants::ns;
                  results.push_back(std::move(candidate));
              }
              return results;

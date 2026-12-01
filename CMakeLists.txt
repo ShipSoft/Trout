@@ -225,6 +225,30 @@ target_link_libraries(
     PRIVATE SHiP::DataModel ROOT::RIO ROOT::ROOTNTuple TBB::tbb SHiP::Random
 )
 
+# Unit tests (ctest; build-only, not installed). resolve_tracks.cpp is
+# compiled straight in, so its pure functions are tested without phlex
+# running; the libraries are spectrometer_tracking's, for its headers.
+enable_testing()
+add_executable(
+    test_resolve_tracks
+    tests/test_resolve_tracks.cpp
+    src/detectors/spectrometer/resolve_tracks.cpp
+)
+target_include_directories(
+    test_resolve_tracks
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+target_link_libraries(
+    test_resolve_tracks
+    PRIVATE
+        phlex::module
+        SHiP::DataModel
+        Acts::Core
+        SHiP::GeometryService
+        spdlog::spdlog
+)
+add_test(NAME resolve_tracks COMMAND test_resolve_tracks)
+
 # Install
 include(GNUInstallDirs)
 

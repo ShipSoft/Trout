@@ -4,7 +4,6 @@
 
 #include "detectors/spectrometer/generate_seeds.hpp"
 
-#include "detectors/spectrometer/HitUncertainty.hpp"
 
 #include <Acts/Definitions/Units.hpp>
 #include <Acts/Geometry/GeometryIdentifier.hpp>
@@ -90,7 +89,7 @@ class SeedGenObject {
                 (m1.time - m0.time) -
                 (m1.global - m0.global).norm());  // This is the time difference with the expected
                                                   // from straight line flight at c
-            if (dt > strawHitTimeSelection)
+            if (dt > seedTimeCut())
                 continue;
             Acts::Vector3 const dir = (m1.global - m0.global).normalized();
             if (dir.z() >= kMinForwardCosine)
@@ -106,6 +105,9 @@ class SeedGenObject {
     }
 
    private:
+    // The seed coincidence cut (seed_time_cut_ns), in ACTS units.
+    double seedTimeCut() const { return ctx_->seedTimeCut * Acts::UnitConstants::ns; }
+
     // Diagnostic: how many seeds this window can produce. Counting them
     // exactly needs the full hits1 x hits2 scan, so count the time-coincident
     // pairs instead — an upper bound, since it skips the forward cut — in
@@ -122,11 +124,11 @@ class SeedGenObject {
         for (auto const idx : hits1_) {
             double const t = meas[idx].time;
             pairs += static_cast<std::uint64_t>(
-                std::ranges::upper_bound(times2, t + strawHitTimeSelection) -
-                std::ranges::lower_bound(times2, t - strawHitTimeSelection));
+                std::ranges::upper_bound(times2, t + seedTimeCut()) -
+                std::ranges::lower_bound(times2, t - seedTimeCut()));
         }
         auto const& w = ctx_->window;
-        spdlog::info(
+        spdlog::debug(
             "generate_seeds: window {} owning [{}, {}) ns: {} measurements, {} station-1 hits in "
             "seed "
             "range, {} station-2 hits, {} time-coincident pairs (upper bound on seeds)",

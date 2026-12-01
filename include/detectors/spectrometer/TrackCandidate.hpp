@@ -18,6 +18,12 @@ struct TrackCandidate {
     // Sorted ids (Measurement::hitId) of the track's hits — stable across
     // windows, so overlapping windows' tracks can be compared.
     std::vector<std::uint64_t> hitIds;
+    // [ns] The track's earliest hit time, which resolve_tracks assigns it to
+    // a window by. Not a fitted time (fit.fitted_measurements_t): the window
+    // containment and seed-margin bounds (io/StrawTiming.hpp) are stated in
+    // terms of the earliest hit, and a fitted time needn't lie inside the
+    // hits' time range.
+    double ownTime{0};
 };
 
 }  // namespace SHiP::trout

@@ -19,11 +19,15 @@ struct WindowContext {
     std::shared_ptr<SpectrometerCkf> ckf;
     TimeWindow window;
     // generate_seeds only seeds from station-1 hits in [seedTimeLo,
-    // seedTimeHi) ns: the window's owned slice widened by the seed margin.
+    // seedTimeHi) ns: the window's owned slice widened by the seed margins.
     // Set here rather than in generate_seeds since phlex's unfold can't pass
     // configuration to the SeedGenObject it constructs.
     double seedTimeLo{0};
     double seedTimeHi{0};
+    // Station-1/station-2 seed coincidence, in ns (seed_time_cut_ns): how far
+    // apart a pair's times may be after subtracting the flight time between
+    // the hits. Set here for the same reason.
+    double seedTimeCut{0};
 };
 
 }  // namespace SHiP::trout
