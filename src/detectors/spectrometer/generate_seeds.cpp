@@ -4,7 +4,6 @@
 
 #include "detectors/spectrometer/generate_seeds.hpp"
 
-
 #include <Acts/Definitions/Units.hpp>
 #include <Acts/Geometry/GeometryIdentifier.hpp>
 
@@ -123,9 +122,9 @@ class SeedGenObject {
         std::uint64_t pairs = 0;
         for (auto const idx : hits1_) {
             double const t = meas[idx].time;
-            pairs += static_cast<std::uint64_t>(
-                std::ranges::upper_bound(times2, t + seedTimeCut()) -
-                std::ranges::lower_bound(times2, t - seedTimeCut()));
+            pairs +=
+                static_cast<std::uint64_t>(std::ranges::upper_bound(times2, t + seedTimeCut()) -
+                                           std::ranges::lower_bound(times2, t - seedTimeCut()));
         }
         auto const& w = ctx_->window;
         spdlog::debug(

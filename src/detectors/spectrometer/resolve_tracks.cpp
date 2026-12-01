@@ -6,13 +6,14 @@
 
 #include "detectors/spectrometer/WindowContext.hpp"
 
+#include <tuple>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <limits>
 #include <memory>
 #include <numeric>
-#include <tuple>
 #include <vector>
 
 namespace SHiP::trout {

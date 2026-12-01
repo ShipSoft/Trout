@@ -247,9 +247,8 @@ class SpectrometerCkf {
         Acts::KalmanFitterExtensions<Trajectory> ext;
         ext.surfaceAccessor.template connect<&MeasurementSurfaceAccessor::operator()>(
             &surfaceAccessor);
-        ext.calibrator
-            .template connect<&SpectrometerMeasurements::calibratorWithTime<Trajectory>>(
-                &measurements);
+        ext.calibrator.template connect<&SpectrometerMeasurements::calibratorWithTime<Trajectory>>(
+            &measurements);
         ext.updater.template connect<&Acts::GainMatrixUpdater::operator()<Trajectory>>(&kfUpdater);
         ext.smoother.template connect<&Acts::GainMatrixSmoother::operator()<Trajectory>>(
             &kfSmoother);

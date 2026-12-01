@@ -38,10 +38,11 @@ void register_prepare_measurements(ModuleProxy const& m,
                                    double seedTimeCutNs) {
     m.transform(
          "prepare_measurements",
-         [seedTimeCutNs](std::shared_ptr<std::vector<SHiP::StrawTubesHit>> const& ip,
-            std::shared_ptr<std::vector<std::uint64_t>> const& ids, TimeWindow const& window,
-            std::shared_ptr<DetectorGeometry> const& detector,
-            std::shared_ptr<DetectorField> const& field) -> std::shared_ptr<WindowContext> {
+         [seedTimeCutNs](
+             std::shared_ptr<std::vector<SHiP::StrawTubesHit>> const& ip,
+             std::shared_ptr<std::vector<std::uint64_t>> const& ids, TimeWindow const& window,
+             std::shared_ptr<DetectorGeometry> const& detector,
+             std::shared_ptr<DetectorField> const& field) -> std::shared_ptr<WindowContext> {
              auto ctx = std::make_shared<WindowContext>();
              ctx->window = window;
              ctx->seedTimeLo = window.own_lo - kStrawSeedMarginBeforeNs;

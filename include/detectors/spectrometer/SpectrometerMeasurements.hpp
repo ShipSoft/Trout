@@ -97,8 +97,8 @@ class SpectrometerMeasurements {
             auto const cov = hitCovariance(uncertaintyContext);
             auto const timeVariance = hitTimeVariance(uncertaintyContext);
             auto const idx = static_cast<ActsExamples::Index>(m_measurements.size());
-            m_measurements.push_back(Measurement{best, global, locRes.value(), cov, time,
-                                                 timeVariance, hitIds[h]});
+            m_measurements.push_back(
+                Measurement{best, global, locRes.value(), cov, time, timeVariance, hitIds[h]});
             m_sourceLinks.emplace(best->geometryId(), idx);
         }
     }
