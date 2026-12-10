@@ -9,7 +9,10 @@
 
 #pragma once
 
+#include "io/StrawTiming.hpp"
+
 #include <Acts/Definitions/Algebra.hpp>
+#include <Acts/Definitions/Units.hpp>
 
 namespace SHiP::trout {
 
@@ -39,5 +42,16 @@ struct HitUncertaintyContext {
 // calibration exists; callers (SpectrometerMeasurements today) shouldn't
 // need to change.
 Acts::SquareMatrix2 hitCovariance(HitUncertaintyContext const& context);
+
+// Per-hit time variance, in ACTS units, for the refit's time measurement
+// (SpectrometerMeasurements::calibratorWithTime). Placeholder like
+// hitCovariance(): see HitUncertainty.cpp.
+double hitTimeVariance(HitUncertaintyContext const& context);
+
+// The CKF time gate (SpectrometerMeasurements::selectNearestInTimeGate) and the
+// seed's time prior (SpectrometerCkf), in ACTS units. An acceptance window, not
+// the straw time resolution (hitTimeVariance() above). Defined in ns in
+// io/StrawTiming.hpp, shared with the time window reader.
+inline constexpr double strawHitTimeSelection = kStrawHitTimeSelectionNs * Acts::UnitConstants::ns;
 
 }  // namespace SHiP::trout

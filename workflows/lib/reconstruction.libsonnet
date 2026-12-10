@@ -8,15 +8,22 @@ function(params)
     // Also read and write out sim_particles (only with simulation). Off by
     // default: aegir keeps every Geant4 particle, far more than all the hits.
     sim_particles: false,
-    // Process only the first max_spills time windows ("spill" data cells);
+    // Process only the first max_windows time windows ("window" data cells);
     // null processes every window the input spans.
-    max_spills: null,
+    max_windows: null,
     // Time windows: the width of the slice each window owns, and how far out
     // of time order (behind the latest hit read) an input hit may be. How
     // much context each detector gets around the owned slice is fixed per
     // detector in C++ (io/DigitisedTimeScan.hpp).
     step_ns: 2000,
     max_lag_ns: 1000,
+    // Tracks sharing more hits than this are duplicates; the best is kept.
+    max_shared_hits: 1,
+    // Seeds pair station-1/station-2 hits whose times agree within this, after
+    // subtracting the flight time between them. At most the CKF time gate
+    // (io/StrawTiming.hpp). 5 ns suits today's MC: shannon doesn't smear straw
+    // times, so a track's hits differ only by flight time.
+    seed_time_cut_ns: 5,
     // Path to shannon's digitised-hit output (or a make_test_input file).
     input_file: error 'input_file is required',
     db_file: '../geometry/my_ship_geometry.db',
@@ -32,23 +39,25 @@ function(params)
     // Include the per-subdetector placeholder reconstruction modules.
     full_reco: true,
   } + params;
+  local stage = 'reconstruction';
   {
-    stage: 'reconstruction',
+    stage: stage,
     driver: {
-      // One "spill" data cell per time window of the input, counted from the
-      // file itself. Must see the same input_file and step_ns as
-      // rntuple_source below.
-      cpp: 'time_window_driver',
-      input_file: p.input_file,
-      layer: 'spill',
-      step_ns: p.step_ns,
-    } + (if p.max_spills != null then { max_spills: p.max_spills } else {}),
+      // One "window" data cell per time window of the input. The windows come
+      // from rntuple_source below, which scans the file and is handed to the
+      // driver (the same plugin) through uses_sources.
+      cpp: 'read_digitised_hits',
+      uses_sources: ['rntuple_source'],
+      layer: 'window',
+    } + (if p.max_windows != null then { max_windows: p.max_windows } else {}),
 
     sources: {
       rntuple_source: {
         cpp: 'read_digitised_hits',
+        // A source's products need a stage of their own; keep it the job's.
+        stage: stage,
         input_file: p.input_file,
-        layer: 'spill',
+        layer: 'window',
         simulation: p.simulation,
         sim_particles: p.sim_particles,
         step_ns: p.step_ns,
@@ -64,7 +73,9 @@ function(params)
     modules: {
       spectrometer_tracking: {
         cpp: 'spectrometer_tracking',
-        layer: 'spill',
+        layer: 'window',
+        max_shared_hits: p.max_shared_hits,
+        seed_time_cut_ns: p.seed_time_cut_ns,
       },
       rec_output: {
         cpp: 'rec_output_module',
@@ -74,10 +85,10 @@ function(params)
       } + (if p.histo_file != null then { histo_file: p.histo_file } else {}),
     } + (
       if p.full_reco then {
-        upstream_tagger_reco: { cpp: 'upstream_tagger_reco', layer: 'spill' },
-        surround_tagger_reco: { cpp: 'surround_tagger_reco', layer: 'spill' },
-        calorimeter_reco: { cpp: 'calorimeter_reco', layer: 'spill' },
-        timing_detector_reco: { cpp: 'timing_detector_reco', layer: 'spill' },
+        upstream_tagger_reco: { cpp: 'upstream_tagger_reco', layer: 'window' },
+        surround_tagger_reco: { cpp: 'surround_tagger_reco', layer: 'window' },
+        calorimeter_reco: { cpp: 'calorimeter_reco', layer: 'window' },
+        timing_detector_reco: { cpp: 'timing_detector_reco', layer: 'window' },
       } else {}
     ),
   }
