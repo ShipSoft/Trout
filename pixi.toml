@@ -116,9 +116,10 @@ run-clang-tidy -p build -j $(nproc) -quiet \
     -source-filter '^(?!.*(/G__|Dict[.]cxx|/_deps/|/CMakeFiles/)).*' \
     -extra-arg=-isystem$CONDA_PREFIX/include
 ''', depends-on = ["build"] }
-# clang-tidy-diff.py ships with clang-tools but is not on PATH. Diffing against
-# origin/main alone, with no second commit, includes staged and unstaged work, so
-# this sees the patch in your tree rather than only what you have committed.
+# clang-tidy-diff.py ships with clang-tools but is not on PATH. The diff runs
+# from the merge base with origin/main to the working tree, so it covers what
+# this branch commits, stages and leaves unstaged, and nothing that reached main
+# after the branch started.
 #
 # It is a quick check, not the same thing CI does: clang-tidy-diff only looks at
 # files in the compilation database, so a changed *header* is not analysed here.
@@ -131,7 +132,7 @@ run-clang-tidy -p build -j $(nproc) -quiet \
 # swallowed. clang-tidy-diff.py accepts the empty input and exits 0, reporting
 # "No relevant changes found" about a tree it never looked at.
 clang-tidy-diff = { cmd = '''
-git diff --unified=0 --diff-filter=d origin/main -- '*.cpp' '*.hpp' '*.cxx' '*.h' \
+git diff --unified=0 --diff-filter=d --merge-base origin/main -- '*.cpp' '*.hpp' '*.cxx' '*.h' \
     > build/clang-tidy-diff.patch \
   && python $CONDA_PREFIX/share/clang/clang-tidy-diff.py -p1 -path build -j $(nproc) \
       -quiet -only-check-in-db -extra-arg=-isystem$CONDA_PREFIX/include \
