@@ -85,7 +85,7 @@ build = { cmd = "cmake --build build --parallel", depends-on = ["configure"] }
 install = { cmd = "cmake --install build", depends-on = ["build"] }
 test = { cmd = "ctest --test-dir build --output-on-failure", depends-on = ["build"] }
 smoke = { cmd = "scripts/smoke.sh", depends-on = ["build"] }
-clean = "rm -rf build"
+clean = "rm -rf build build-coverage coverage"
 
 [feature.bench.dependencies]
 hyperfine = "*"
@@ -138,8 +138,61 @@ sed -i 's#"$PREK" hook-impl#pixi run -e lint prek hook-impl#' "$hooks/commit-msg
 # shipdatamodel = { path = "../data-model" }
 gdb = "*"
 
+# Test coverage: an instrumented Debug build in build-coverage/, the tests run
+# on it, then a gcovr report in coverage/. `pixi run -e coverage
+# coverage-report` does all of it; CI uploads coverage/coverage.xml to Codecov
+# through ShipSoft/.github's pixi-coverage.yml.
+# Trout has no unit tests yet, so the coverage comes from the smoke run.
+# activate-coverage.sh points TROUT_BUILD_DIR at build-coverage/, so phlex
+# loads the instrumented plugins rather than those of a normal build/.
+# -fprofile-update=atomic keeps the counters exact when the code runs on
+# several threads.
+[feature.coverage.dependencies]
+gcovr = ">=8"
+
+[feature.coverage.activation]
+scripts = ["activate-coverage.sh"]
+
+[feature.coverage.tasks]
+coverage-configure = { cmd = """
+cmake -S . -B build-coverage -G Ninja \
+    -DCMAKE_BUILD_TYPE=Debug \
+    -DCMAKE_CXX_FLAGS="--coverage -fprofile-update=atomic" \
+    -DCMAKE_EXE_LINKER_FLAGS=--coverage \
+    -DCMAKE_SHARED_LINKER_FLAGS=--coverage \
+    -DCMAKE_MODULE_LINKER_FLAGS=--coverage \
+    -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_PREFIX_PATH=$CONDA_PREFIX
+""" }
+coverage-build = { cmd = "cmake --build build-coverage -j", depends-on = ["coverage-configure"] }
+# Counters from an earlier run are removed first so each report covers one run.
+coverage-test = { cmd = """
+find build-coverage -name '*.gcda' -delete \
+  && scripts/smoke.sh
+""", depends-on = ["coverage-build"] }
+# Only these directories count towards the report: include/ and src/.
+# The tests, the pixi env, and throw and unreachable branches are left out;
+# with exceptions on, GCC adds a branch for every call that can throw.
+coverage-report = { cmd = """
+mkdir -p coverage/html \
+  && gcovr --root . --object-directory build-coverage \
+    --gcov-executable gcov \
+    --filter 'include/' \
+    --filter 'src/' \
+    --exclude-throw-branches --exclude-unreachable-branches \
+    -j $(nproc) \
+    --cobertura coverage/coverage.xml \
+    --json-summary-pretty --json-summary coverage/summary.json \
+    --markdown-summary coverage/summary.md \
+    --html-details coverage/html/index.html \
+    --print-summary \
+    build-coverage
+""", depends-on = ["coverage-test"] }
+
 [environments]
 default = { features = ["released"], solve-group = "default" }
+coverage = { features = ["coverage", "released"], solve-group = "default" }
 bench = { features = ["bench", "released"], solve-group = "default" }
 index = { features = ["index", "released"], solve-group = "default" }
 lint = { features = ["lint", "released"], solve-group = "lint" }
