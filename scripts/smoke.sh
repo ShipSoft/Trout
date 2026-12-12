@@ -27,7 +27,7 @@ cat >smoke_placements.json <<'EOF'
 }
 EOF
 
-./build/make_test_input smoke_input.root 10
+"./${TROUT_BUILD_DIR:-build}/make_test_input" smoke_input.root 10
 
 # Remove outputs from previous runs so stale files cannot pass the checks.
 rm -f smoke_reco_output.root smoke_reco_validation.root
