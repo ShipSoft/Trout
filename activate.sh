@@ -7,10 +7,15 @@
 
 export TROUT_ROOT="$PIXI_PROJECT_ROOT"
 
-# Build tree for the plugin path and scripts/smoke.sh. The coverage environment
-# sets it to build-coverage/ (activate-coverage.sh) so the instrumented build
-# does not replace the normal one.
-export TROUT_BUILD_DIR="${TROUT_BUILD_DIR:-build}"
+# Build tree for the plugin path and scripts/smoke.sh: the instrumented
+# build-coverage/ in the coverage environment, build/ in all others. Set from
+# the environment name, not inherited, so a `pixi run` from inside a coverage
+# shell does not pick up build-coverage/.
+if [ "${PIXI_ENVIRONMENT_NAME:-}" = coverage ]; then
+    export TROUT_BUILD_DIR=build-coverage
+else
+    export TROUT_BUILD_DIR=build
+fi
 
 # Locally built plugins first, then installed plugins from the pixi env.
 export PHLEX_PLUGIN_PATH="$PIXI_PROJECT_ROOT/$TROUT_BUILD_DIR:${CONDA_PREFIX}/lib${PHLEX_PLUGIN_PATH:+:$PHLEX_PLUGIN_PATH}"

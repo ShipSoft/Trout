@@ -143,15 +143,12 @@ gdb = "*"
 # coverage-report` does all of it; CI uploads coverage/coverage.xml to Codecov
 # through ShipSoft/.github's pixi-coverage.yml.
 # Trout has no unit tests yet, so the coverage comes from the smoke run.
-# activate-coverage.sh points TROUT_BUILD_DIR at build-coverage/, so phlex
-# loads the instrumented plugins rather than those of a normal build/.
+# activate.sh points TROUT_BUILD_DIR at build-coverage/ in this environment,
+# so phlex loads the instrumented plugins rather than those of a normal build/.
 # -fprofile-update=atomic keeps the counters exact when the code runs on
 # several threads.
 [feature.coverage.dependencies]
 gcovr = ">=8"
-
-[feature.coverage.activation]
-scripts = ["activate-coverage.sh"]
 
 [feature.coverage.tasks]
 coverage-configure = { cmd = """
