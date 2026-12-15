@@ -249,6 +249,14 @@ target_link_libraries(
 )
 add_test(NAME resolve_tracks COMMAND test_resolve_tracks)
 
+# The straw-tube time constants: header-only, so no libraries.
+add_executable(test_straw_timing tests/test_straw_timing.cpp)
+target_include_directories(
+    test_straw_timing
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+add_test(NAME straw_timing COMMAND test_straw_timing)
+
 # Install
 include(GNUInstallDirs)
 

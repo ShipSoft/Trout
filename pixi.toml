@@ -135,7 +135,7 @@ sed -i 's#"$PREK" hook-impl#pixi run -e lint prek hook-impl#' "$hooks/commit-msg
 # source dependency cannot be resolved without the sibling checkout, which
 # breaks `pixi install --locked` for every environment, not just dev.
 [feature.dev.dependencies]
-# shipdatamodel = { path = "../data-model" }
+shipdatamodel = { path = "../data-model" }
 gdb = "*"
 
 [environments]

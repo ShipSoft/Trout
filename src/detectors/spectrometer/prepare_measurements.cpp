@@ -20,17 +20,19 @@
 
 namespace SHiP::trout {
 
-// A track seeded anywhere in the seed range (owned slice widened by the seed
-// margins) can use hits up to the hit time selection beyond its seed, on
-// either side, so the straw tubes' padded range must cover all of them.
+// A track seeded at s anywhere in the seed range (owned slice widened by the
+// seed margins) can use hits in [s - HTS, s + F + HTS] (F: the maximum flight
+// time, see io/StrawTiming.hpp), so the straw tubes' padded range must cover
+// all of them.
 static_assert(kStrawTubesPadding.before_ns >= kStrawSeedMarginBeforeNs + kStrawHitTimeSelectionNs &&
-                  kStrawTubesPadding.after_ns >= kStrawSeedMarginAfterNs + kStrawHitTimeSelectionNs,
+                  kStrawTubesPadding.after_ns >=
+                      kStrawSeedMarginAfterNs + kStrawMaxFlightNs + kStrawHitTimeSelectionNs,
               "straw-tube time padding doesn't cover every hit a margin-seeded track can use");
 
 // resolve_tracks decides each owned track from the candidates that clash with
 // it, so the owner must seed all of them (derivation in io/StrawTiming.hpp).
-static_assert(kStrawSeedMarginBeforeNs >= kStrawHitTimeSelectionNs &&
-                  kStrawSeedMarginAfterNs >= 3.0 * kStrawHitTimeSelectionNs,
+static_assert(kStrawSeedMarginBeforeNs >= kStrawHitTimeSelectionNs + kStrawMaxFlightNs &&
+                  kStrawSeedMarginAfterNs >= (3.0 * kStrawHitTimeSelectionNs) + kStrawMaxFlightNs,
               "seed margins don't cover every candidate that can clash with an owned track");
 
 void register_prepare_measurements(ModuleProxy const& m,
@@ -45,8 +47,6 @@ void register_prepare_measurements(ModuleProxy const& m,
              std::shared_ptr<DetectorField> const& field) -> std::shared_ptr<WindowContext> {
              auto ctx = std::make_shared<WindowContext>();
              ctx->window = window;
-             ctx->seedTimeLo = window.own_lo - kStrawSeedMarginBeforeNs;
-             ctx->seedTimeHi = window.own_hi + kStrawSeedMarginAfterNs;
              ctx->seedTimeCut = seedTimeCutNs;
 
              if (!ip || !ids || !detector || !detector->trackingGeometry || !field || !field->field)

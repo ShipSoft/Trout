@@ -42,11 +42,18 @@ std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> con
                                                  TimeWindow const& window,
                                                  std::size_t maxSharedHits);
 
+namespace detail {
+// The candidates' indices, best-ranked first (step 1 above). Exposed so the
+// unit test can check resolve_tracks() against a brute-force reference that
+// ranks exactly alike.
+std::vector<std::size_t> rank_candidates(std::vector<TrackCandidate> const& candidates);
+}  // namespace detail
+
 // collect_tracks (fold, seed layer -> window layer): gathers every seed's
 // track_candidates into one vector per time window.
-// resolve_tracks (window layer, transform): that vector + the WindowContext's
-// window -> the window's final track_fit_result vector, via resolve_tracks()
-// above.
+// resolve_tracks (window layer, transform): that vector + the window (the
+// reader's `window` product) -> the window's final track_fit_result vector,
+// via resolve_tracks() above.
 void register_resolve_tracks(ModuleProxy const& m, std::string const& layerName,
                              phlex::experimental::identifier const& seedLayer,
                              std::size_t maxSharedHits);

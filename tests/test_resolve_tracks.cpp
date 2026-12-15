@@ -6,16 +6,23 @@
 // whichever window decides it, so that across neighbouring windows each track
 // is written exactly once or (if out-ranked by a clashing candidate) not at
 // all. Windows see different candidate sets near their seed-range edges; the
-// cases below build those sets by hand.
+// first cases below build those sets by hand. The last checks resolve_tracks()
+// (which finds clashes through a hit index) against the plain n^2 comparison
+// on random candidate sets.
 
 #include "detectors/spectrometer/TrackCandidate.hpp"
 #include "detectors/spectrometer/resolve_tracks.hpp"
 #include "io/TimeWindow.hpp"
 
 #include <SHiP/TrackFitResult.hpp>
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <iterator>
+#include <random>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -118,6 +125,82 @@ void no_clash() {
     check(written({w1}, 3.0) == 0, "no clash: W1 doesn't write W2's track");
 }
 
+// The rule resolve_tracks() implements, done the obvious way: compare each
+// owned candidate with every better-ranked one. Returns the kept tracks' tags
+// (q_over_p) in rank order, as resolve_tracks() returns them.
+std::vector<double> reference(std::vector<TrackCandidate> const& candidates,
+                              TimeWindow const& window, std::size_t maxSharedHits) {
+    auto const order = SHiP::trout::detail::rank_candidates(candidates);
+    std::vector<double> tags;
+    for (auto k = order.begin(); k != order.end(); ++k) {
+        auto const& c = candidates[*k];
+        if (!window.owns(c.ownTime))
+            continue;
+        bool const outranked = std::any_of(order.begin(), k, [&](std::size_t const j) {
+            auto const& b = candidates[j];
+            std::vector<std::uint64_t> shared;
+            std::ranges::set_intersection(b.hitIds, c.hitIds, std::back_inserter(shared));
+            return b.hitIds == c.hitIds || shared.size() > maxSharedHits;
+        });
+        if (!outranked)
+            tags.push_back(c.fit.q_over_p);
+    }
+    return tags;
+}
+
+// Random candidate sets with heavy hit sharing (a small hit pool), exact
+// copies, failed fits, chi2 ties, hitless candidates and a range of
+// maxSharedHits, so every branch of the clash rule is exercised.
+void random_equivalence() {
+    std::mt19937 rng{20261215};  // fixed: reproducible failures
+    std::uniform_int_distribution<std::size_t> nCandidates{0, 40};
+    std::uniform_int_distribution<std::size_t> nHits{0, 6};
+    std::uniform_int_distribution<std::uint64_t> hitPool{0, 30};
+    std::uniform_int_distribution<int> chi2Level{0, 3};  // few values, so ties happen
+    std::uniform_real_distribution<double> time{-1000.0, 5000.0};
+    std::bernoulli_distribution failedFit{0.1};
+    std::bernoulli_distribution exactCopy{0.15};
+    std::array<std::size_t, 6> const maxShared{0, 1, 2, 3, 4, 6};
+
+    constexpr int kTrials = 2000;
+    for (int trial = 0; trial < kTrials; ++trial) {
+        std::vector<TrackCandidate> candidates;
+        auto const n = nCandidates(rng);
+        for (std::size_t i = 0; i < n; ++i) {
+            TrackCandidate c;
+            if (!candidates.empty() && exactCopy(rng)) {
+                // Same hits (and time) as an earlier candidate, new fit.
+                auto const& src = candidates[std::uniform_int_distribution<std::size_t>{
+                    0, candidates.size() - 1}(rng)];
+                c.hitIds = src.hitIds;
+                c.ownTime = src.ownTime;
+            } else {
+                std::set<std::uint64_t> hits;
+                for (auto const k = nHits(rng); hits.size() < k;)
+                    hits.insert(hitPool(rng));
+                c.hitIds.assign(hits.begin(), hits.end());
+                c.ownTime = time(rng);
+            }
+            c.fit.fit_status = failedFit(rng) ? 1 : 0;
+            c.fit.chi2 = chi2Level(rng);
+            c.fit.ndf = 1;
+            c.fit.q_over_p = static_cast<double>(i);  // unique tag
+            candidates.push_back(std::move(c));
+        }
+        for (auto const& window : {kW1, kW2}) {
+            for (auto const m : maxShared) {
+                std::vector<double> got;
+                for (auto const& t : resolve_tracks(candidates, window, m))
+                    got.push_back(t.q_over_p);
+                check(got == reference(candidates, window, m),
+                      "random: trial " + std::to_string(trial) + ", window " +
+                          std::to_string(window.index) + ", maxSharedHits " + std::to_string(m) +
+                          " differs from the n^2 reference");
+            }
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -125,6 +208,7 @@ int main() {
     pair_across_boundary();
     exact_copies();
     no_clash();
+    random_equivalence();
     if (failures == 0)
         std::printf("test_resolve_tracks: all checks passed\n");
     return failures == 0 ? 0 : 1;

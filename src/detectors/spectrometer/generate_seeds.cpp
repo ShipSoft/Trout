@@ -4,6 +4,8 @@
 
 #include "detectors/spectrometer/generate_seeds.hpp"
 
+#include "io/StrawTiming.hpp"
+
 #include <Acts/Definitions/Units.hpp>
 #include <Acts/Geometry/GeometryIdentifier.hpp>
 
@@ -53,8 +55,9 @@ class SeedGenObject {
         // track only in its owner), and seeding them here too would just
         // repeat the CKF work in every overlapping window.
         auto const& meas = ctx_->measurements->measurements();
-        double const seedLo = ctx_->seedTimeLo * Acts::UnitConstants::ns;
-        double const seedHi = ctx_->seedTimeHi * Acts::UnitConstants::ns;
+        auto const seedRange = ctx_->window.padded(kStrawSeedPadding);
+        double const seedLo = seedRange.lo * Acts::UnitConstants::ns;
+        double const seedHi = seedRange.hi * Acts::UnitConstants::ns;
         for (auto const& sl :
              ActsExamples::selectModule(ctx_->measurements->sourceLinks(), station1Id)) {
             double const t = meas[sl.index()].time;
@@ -64,7 +67,9 @@ class SeedGenObject {
         for (auto const& sl :
              ActsExamples::selectModule(ctx_->measurements->sourceLinks(), station2Id))
             hits2_.push_back(sl.index());
-        log_counts();
+        if (spdlog::should_log(spdlog::level::debug)) {
+            log_counts();
+        }
     }
 
     std::optional<std::size_t> initial_value() const { return find_next_valid(0); }
@@ -108,9 +113,12 @@ class SeedGenObject {
     double seedTimeCut() const { return ctx_->seedTimeCut * Acts::UnitConstants::ns; }
 
     // Diagnostic: how many seeds this window can produce. Counting them
-    // exactly needs the full hits1 x hits2 scan, so count the time-coincident
-    // pairs instead — an upper bound, since it skips the forward cut — in
-    // n1 log n2.
+    // exactly needs the full hits1 x hits2 scan, so count, in n1 log n2, the
+    // station-2 hits that could pass the coincidence cut instead. That cut is
+    // |(t2 - t1) - d/c| <= cut, with d the distance between the hits: d >= 0
+    // and d/c <= F (kStrawMaxFlightNs), so every seed has t2 - t1 in
+    // [-cut, F + cut]. Counting that range is an upper bound (looser than the
+    // ~11 ns station 1 -> 2 flight needs, and it skips the forward cut).
     void log_counts() const {
         auto const& meas = ctx_->measurements->measurements();
         std::vector<double> times2;
@@ -119,12 +127,13 @@ class SeedGenObject {
             times2.push_back(meas[idx].time);
         std::ranges::sort(times2);
 
+        double const maxFlight = kStrawMaxFlightNs * Acts::UnitConstants::ns;
         std::uint64_t pairs = 0;
         for (auto const idx : hits1_) {
             double const t = meas[idx].time;
-            pairs +=
-                static_cast<std::uint64_t>(std::ranges::upper_bound(times2, t + seedTimeCut()) -
-                                           std::ranges::lower_bound(times2, t - seedTimeCut()));
+            pairs += static_cast<std::uint64_t>(
+                std::ranges::upper_bound(times2, t + maxFlight + seedTimeCut()) -
+                std::ranges::lower_bound(times2, t - seedTimeCut()));
         }
         auto const& w = ctx_->window;
         spdlog::debug(
