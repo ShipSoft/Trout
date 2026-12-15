@@ -30,8 +30,8 @@
 
 namespace {
 
-using SHiP::trout::kStrawMaxFlightNs;
 using SHiP::trout::kStrawHitTimeSelectionNs;
+using SHiP::trout::kStrawMaxFlightNs;
 using SHiP::trout::kStrawSeedPadding;
 using SHiP::trout::kStrawTubesPadding;
 using SHiP::trout::TimePadding;
@@ -83,7 +83,9 @@ class Gen {
     std::mt19937 rng_{20261215};  // fixed: reproducible failures
 };
 
-std::string ns(double t) { return std::to_string(static_cast<std::int64_t>(t)) + " ns"; }
+std::string ns(double t) {
+    return std::to_string(static_cast<std::int64_t>(t)) + " ns";
+}
 
 // X: a track the window owns (earliest hit in the owned slice). Y: a
 // candidate sharing one of X's hits, so it can clash with X. Both must be

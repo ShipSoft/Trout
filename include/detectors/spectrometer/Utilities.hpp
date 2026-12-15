@@ -89,7 +89,8 @@ inline TrackFitResult fromActsFitResult(
                                      ? meas[2] / Acts::UnitConstants::ns
                                      : std::numeric_limits<double>::quiet_NaN();
 
-        Acts::Vector2 residual = Acts::Vector2{meas[0], meas[1]} - fitted;
+        Acts::Vector2 const measured{meas[0], meas[1]};
+        Acts::Vector2 const residual = measured - fitted;
         result.input_measurements_x.push_back(meas[0]);
         result.input_measurements_y.push_back(meas[1]);
         result.input_measurements_t.push_back(inputTime);

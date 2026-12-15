@@ -88,7 +88,7 @@ std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> con
     // are decided: the others are written, if at all, by their own window.
     std::vector<SHiP::TrackFitResult> tracks;
     std::vector<std::size_t> rivals;  // reused across candidates
-    bool emptySeen = false;  // a better-ranked candidate with no hits
+    bool emptySeen = false;           // a better-ranked candidate with no hits
     for (std::size_t r = 0; r < order.size(); ++r) {
         auto const& c = candidates[order[r]];
         bool const empty = c.hitIds.empty();
@@ -142,9 +142,8 @@ void register_resolve_tracks(ModuleProxy const& m, std::string const& layerName,
 
     m.transform(
          "resolve_tracks",
-         [maxSharedHits](
-             std::vector<TrackCandidate> const& candidates,
-             TimeWindow const& window) -> std::vector<SHiP::TrackFitResult> {
+         [maxSharedHits](std::vector<TrackCandidate> const& candidates,
+                         TimeWindow const& window) -> std::vector<SHiP::TrackFitResult> {
              return resolve_tracks(candidates, window, maxSharedHits);
          },
          phlex::concurrency::unlimited)
