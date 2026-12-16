@@ -257,6 +257,19 @@ target_include_directories(
 )
 add_test(NAME straw_timing COMMAND test_straw_timing)
 
+# The CKF measurement selector (NearestInTimeGate): header-only, tested with
+# a fake track state, so only the headers' libraries are needed.
+add_executable(test_ckf_selector tests/test_ckf_selector.cpp)
+target_include_directories(
+    test_ckf_selector
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+target_link_libraries(
+    test_ckf_selector
+    PRIVATE SHiP::DataModel Acts::Core
+)
+add_test(NAME ckf_selector COMMAND test_ckf_selector)
+
 # Install
 include(GNUInstallDirs)
 

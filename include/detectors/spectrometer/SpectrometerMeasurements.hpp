@@ -17,6 +17,7 @@
 #include "IndexSourceLink.hpp"
 
 #include <Acts/Definitions/Algebra.hpp>
+#include <Acts/Definitions/TrackParametrization.hpp>
 #include <Acts/Definitions/Units.hpp>
 #include <Acts/EventData/SourceLink.hpp>
 #include <Acts/Geometry/GeometryContext.hpp>
@@ -24,12 +25,16 @@
 #include <Acts/Geometry/TrackingGeometry.hpp>
 #include <Acts/Surfaces/Surface.hpp>
 #include <Acts/Utilities/CalibrationContext.hpp>
+#include <Acts/Utilities/Logger.hpp>
+#include <Acts/Utilities/Result.hpp>
 
 #include <SHiP/RecHit.hpp>
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <limits>
 #include <stdexcept>
 #include <utility>
@@ -146,19 +151,43 @@ class SpectrometerMeasurements {
         ts.setUncalibratedSourceLink(Acts::SourceLink{sl});
     }
 
+   private:
+    std::vector<Measurement> m_measurements;
+    ActsExamples::GeometryIdMultiset<IndexSourceLink> m_sourceLinks;
+};
+
+// The CKF's measurement selector: on each surface, of the hits within
+// strawHitTimeSelection of the predicted time AND within [allowedLo,
+// allowedHi], picks the one spatially nearest the prediction (no branching).
+//
+// The allowed range is the seed's (fit_seed: [s - HTS, s + F + HTS], see
+// io/StrawTiming.hpp). The prediction follows the running q/p and can run
+// past s + F; without the range a closer hit beyond it could win over an
+// allowed one. Whether that hit is in a window's input depends on the
+// window's padding, so the same seed could pick different hits in different
+// windows; with the range, only hits every window seeding s holds can be
+// picked. ACTS units throughout. Connect to the CKF by instance; it must
+// outlive findTracks().
+struct NearestInTimeGate {
+    std::vector<SpectrometerMeasurements::Measurement> const* measurements = nullptr;
+    double allowedLo = -std::numeric_limits<double>::infinity();
+    double allowedHi = std::numeric_limits<double>::infinity();
+
     template <typename TrackStateProxy>
     Acts::Result<std::pair<typename std::vector<TrackStateProxy>::iterator,
                            typename std::vector<TrackStateProxy>::iterator>>
-    selectNearestInTimeGate(std::vector<TrackStateProxy>& candidates, bool& isOutlier,
-                            const Acts::Logger&) const {
+    select(std::vector<TrackStateProxy>& candidates, bool& isOutlier,
+           const Acts::Logger& /*logger*/) const {
         isOutlier = false;
         auto best = candidates.end();
         double bestDist2 = std::numeric_limits<double>::max();
         for (auto it = candidates.begin(); it != candidates.end(); ++it) {
             auto const pred = it->predicted();
             auto const sl = it->getUncalibratedSourceLink().template get<IndexSourceLink>();
-            if (std::abs(m_measurements[sl.index()].time - pred[Acts::eBoundTime]) >
-                strawHitTimeSelection)
+            double const t = (*measurements)[sl.index()].time;
+            if (t < allowedLo || t > allowedHi)
+                continue;
+            if (std::abs(t - pred[Acts::eBoundTime]) > strawHitTimeSelection)
                 continue;
             auto const meas = it->template calibrated<2>();
             double const dx = pred[Acts::eBoundLoc0] - meas[0];
@@ -169,15 +198,11 @@ class SpectrometerMeasurements {
                 best = it;
             }
         }
-        if (best == candidates.end())  // nothing in time: no hit on this surface
+        if (best == candidates.end())  // nothing allowed in time: no hit on this surface
             return std::pair{candidates.begin(), candidates.begin()};
         std::iter_swap(candidates.begin(), best);
         return std::pair{candidates.begin(), std::next(candidates.begin())};
     }
-
-   private:
-    std::vector<Measurement> m_measurements;
-    ActsExamples::GeometryIdMultiset<IndexSourceLink> m_sourceLinks;
 };
 
 }  // namespace SHiP::trout

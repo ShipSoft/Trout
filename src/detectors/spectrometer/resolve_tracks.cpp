@@ -4,14 +4,15 @@
 
 #include "detectors/spectrometer/resolve_tracks.hpp"
 
-#include <tuple>
-
 #include <algorithm>
 #include <cmath>
+#include <compare>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <numeric>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 namespace SHiP::trout {
@@ -39,8 +40,16 @@ bool better(TrackCandidate const& a, TrackCandidate const& b) {
     // Deterministic tie-breaks, so every window ranks the same candidates alike.
     if (a.hitIds != b.hitIds)
         return a.hitIds < b.hitIds;
-    return std::tie(a.fit.q_over_p, a.fit.phi, a.fit.theta) <
-           std::tie(b.fit.q_over_p, b.fit.phi, b.fit.theta);
+    // std::strong_order is IEEE totalOrder: unlike <, it orders NaN (and -0
+    // before +0), so a fit with NaN parameters can't make the order cyclic,
+    // which would be undefined behaviour in the sort and could rank the
+    // same candidates differently in different windows.
+    for (auto const& [x, y] : {std::pair{a.fit.q_over_p, b.fit.q_over_p},
+                               std::pair{a.fit.phi, b.fit.phi},
+                               std::pair{a.fit.theta, b.fit.theta}})
+        if (auto const c = std::strong_order(x, y); c != 0)
+            return c < 0;
+    return false;
 }
 
 // One hit of one candidate, tagged with the candidate's rank (its position

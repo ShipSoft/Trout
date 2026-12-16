@@ -133,10 +133,11 @@ class SpectrometerCkf {
     // each surviving candidate branch picked up. A TrackProxy can't outlive
     // the TrackContainer built inside this call, so hit indices are the only
     // thing that can cross out to a caller — pass them to refit() below to
-    // get a real fit for one candidate.
+    // get a real fit for one candidate. Only hits with time in [allowedLo,
+    // allowedHi] (ACTS units) can be selected (see NearestInTimeGate).
     std::vector<std::vector<ActsExamples::Index>> findCandidateHits(
-        Acts::BoundTrackParameters const& seed,
-        SpectrometerMeasurements const& measurements) const {
+        Acts::BoundTrackParameters const& seed, SpectrometerMeasurements const& measurements,
+        double allowedLo, double allowedHi) const {
         std::vector<std::vector<ActsExamples::Index>> out;
 
         IndexSourceLinkAccessor sourceLinkAccessor;
@@ -150,9 +151,11 @@ class SpectrometerCkf {
         trackStateCreator.calibrator
             .template connect<&SpectrometerMeasurements::calibrator<Trajectory>>(&measurements);
 
-        trackStateCreator.measurementSelector
-            .template connect<&SpectrometerMeasurements::selectNearestInTimeGate<
-                typename TrackContainer::TrackStateProxy>>(&measurements);
+        NearestInTimeGate const selector{.measurements = &measurements.measurements(),
+                                         .allowedLo = allowedLo,
+                                         .allowedHi = allowedHi};
+        trackStateCreator.measurementSelector.template connect<
+            &NearestInTimeGate::select<typename TrackContainer::TrackStateProxy>>(&selector);
 
         Acts::GainMatrixUpdater kfUpdater;
 

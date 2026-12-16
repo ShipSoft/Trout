@@ -256,6 +256,19 @@ class WindowedStream {
 // reached and the other hasn't yet. phlex can't serialise implicit providers
 // with a resource token (provider_bundle has no way to ask for one), hence
 // the mutex.
+//
+// Known limitation: nothing bounds pending_. phlex doesn't appear to limit
+// data cells in flight (the driver can yield every window up front), and two
+// serial providers aren't scheduled fairly, so if the ids provider runs far
+// ahead, pending_ holds a padded hit vector per window it leads by, and
+// memory grows with the input rather than the windowing. The leader does the
+// reading and the follower only takes from pending_, so the gap tends to
+// close, but nothing guarantees it. This is one case of the job-wide lack of
+// backpressure (providers can likewise run ahead of tracking), which is
+// phlex's to bound. The local fix is one combined hits+ids product
+// (prepare_measurements is the only ids consumer and always takes both),
+// which removes pending_. Don't make one provider wait for the other: with
+// no fairness guarantee that can deadlock.
 template <typename Hit>
 class SharedWindows {
     using Window = typename WindowedStream<Hit>::Window;

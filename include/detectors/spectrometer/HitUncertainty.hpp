@@ -48,7 +48,7 @@ Acts::SquareMatrix2 hitCovariance(HitUncertaintyContext const& context);
 // hitCovariance(): see HitUncertainty.cpp.
 double hitTimeVariance(HitUncertaintyContext const& context);
 
-// The CKF time gate (SpectrometerMeasurements::selectNearestInTimeGate) and the
+// The CKF time gate (NearestInTimeGate, SpectrometerMeasurements.hpp) and the
 // seed's time prior (SpectrometerCkf), in ACTS units. An acceptance window, not
 // the straw time resolution (hitTimeVariance() above). Defined in ns in
 // io/StrawTiming.hpp, shared with the time window reader.

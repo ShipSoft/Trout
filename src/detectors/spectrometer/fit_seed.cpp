@@ -11,13 +11,14 @@
 #include "io/StrawTiming.hpp"
 
 #include <Acts/Definitions/Units.hpp>
-#include <spdlog/spdlog.h>
 
 #include <SHiP/TrackFitResult.hpp>
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <limits>
 #include <memory>
+#include <spdlog/spdlog.h>
 #include <utility>
 #include <vector>
 
@@ -49,27 +50,41 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
              auto seed = makeSeedFromHitPair(m0, m1);
              if (!seed)
                  return results;
-             auto candidates = ctx->ckf->findCandidateHits(*seed, *ctx->measurements);
              // The seed margins (io/StrawTiming.hpp) assume a candidate seeded
              // at s uses hits in [s - HTS, s + F + HTS]. The CKF gates on its
-             // predicted time, which follows the running q/p, so enforce the
-             // range here rather than rely on the prediction staying within F
-             // of the seed.
+             // predicted time, which follows the running q/p and can run past
+             // s + F, so the selector itself is limited to this range: a hit
+             // outside it can't be picked, nor displace an allowed one, so the
+             // seed finds the same candidates in every window that seeds it.
              double const s = m0.time;
              double const hitLo = s - (kStrawHitTimeSelectionNs * Acts::UnitConstants::ns);
              double const hitHi =
                  s + ((kStrawMaxFlightNs + kStrawHitTimeSelectionNs) * Acts::UnitConstants::ns);
+             auto candidates =
+                 ctx->ckf->findCandidateHits(*seed, *ctx->measurements, hitLo, hitHi);
              for (auto const& hits : candidates) {
                  if (hits.size() < kMinHitsPerTrack)
                      continue;
+                 // Consistency check: the selector already enforces the range.
                  if (std::ranges::any_of(hits, [&](auto const idx) {
                          return meas[idx].time < hitLo || meas[idx].time > hitHi;
                      })) {
-                     spdlog::debug(
-                         "fit_seed: dropped a candidate with a hit outside the seed's time range");
+                     spdlog::warn(
+                         "fit_seed: dropped a candidate with a hit outside the seed's time "
+                         "range, which the CKF selector should have excluded");
                      continue;
                  }
                  TrackCandidate candidate{ctx->ckf->refit(*seed, *ctx->measurements, hits), {}};
+                 // ACTS can report a numerically diverged fit as a success;
+                 // non-finite values make it a failed fit (ranked last, see
+                 // resolve_tracks), not a track.
+                 if (auto& f = candidate.fit;
+                     f.fit_status == 0 &&
+                     !(std::isfinite(f.chi2) && std::isfinite(f.q_over_p) &&
+                       std::isfinite(f.phi) && std::isfinite(f.theta) && std::isfinite(f.time))) {
+                     spdlog::debug("fit_seed: a refit with non-finite results marked as failed");
+                     f.fit_status = 1;
+                 }
                  // Owned by its earliest hit's time (see TrackCandidate);
                  // the fitted times are in fit.fitted_measurements_t.
                  double earliest = std::numeric_limits<double>::infinity();

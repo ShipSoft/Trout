@@ -21,6 +21,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <iterator>
+#include <limits>
 #include <random>
 #include <set>
 #include <string>
@@ -155,6 +156,70 @@ std::vector<double> reference(std::vector<TrackCandidate> const& candidates,
     return tags;
 }
 
+// The final tie-breaks (q_over_p, phi, theta) with NaNs. Compared with <, a
+// NaN is neither less nor greater, so the comparison falls through to the
+// next field and the order can be cyclic: a = (NaN, 1), b = (1, 2),
+// c = (2, 0) gives a < b < c < a. Then the sort is undefined and the ranking
+// depends on the input order, i.e. on the window. The ranking must be the
+// same for every input order. Candidates are tagged by ownTime, since
+// q_over_p may be NaN here.
+std::vector<double> ranked_tags(std::vector<TrackCandidate> const& candidates) {
+    std::vector<double> tags;
+    for (auto const i : SHiP::trout::detail::rank_candidates(candidates))
+        tags.push_back(candidates[i].ownTime);
+    return tags;
+}
+
+void check_order_independent(std::vector<TrackCandidate> const& candidates,
+                             std::string const& what) {
+    std::vector<std::size_t> perm(candidates.size());
+    for (std::size_t i = 0; i < perm.size(); ++i)
+        perm[i] = i;
+    std::vector<double> first;
+    do {
+        std::vector<TrackCandidate> shuffled;
+        for (auto const i : perm)
+            shuffled.push_back(candidates[i]);
+        auto const tags = ranked_tags(shuffled);
+        if (first.empty())
+            first = tags;
+        else if (tags != first) {
+            check(false, what + ": the ranking depends on the input order");
+            return;
+        }
+    } while (std::next_permutation(perm.begin(), perm.end()));
+}
+
+void nan_tie_breaks() {
+    constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
+    // Equal up to the parameter tie-breaks: same status, hits and chi2.
+    auto const tied = [](double tag, double qOverP, double phi, double theta) {
+        auto c = candidate(0.0, tag, {1, 2, 3, 4});
+        c.fit.q_over_p = qOverP;
+        c.fit.phi = phi;
+        c.fit.theta = theta;
+        return c;
+    };
+    check_order_independent(
+        {tied(1.0, kNaN, 1.0, 0.0), tied(2.0, 1.0, 2.0, 0.0), tied(3.0, 2.0, 0.0, 0.0)},
+        "nan: the q_over_p/phi cycle");
+    check_order_independent({tied(1.0, kNaN, 1.0, 0.0), tied(2.0, 1.0, 2.0, 0.0),
+                             tied(3.0, 2.0, 0.0, 0.0), tied(4.0, kNaN, 0.5, 0.0)},
+                            "nan: two NaN q_over_p");
+    check_order_independent(
+        {tied(1.0, 0.0, kNaN, 1.0), tied(2.0, 0.0, 1.0, 2.0), tied(3.0, 0.0, 2.0, 0.0)},
+        "nan: NaN phi");
+    // Two candidates with the same NaN are equal, and the sort isn't stable,
+    // so they may come in either order (harmless: exact copies). The sign
+    // makes them two NaNs the total order still tells apart.
+    check_order_independent({tied(1.0, 0.0, 0.0, kNaN), tied(2.0, 0.0, 0.0, 1.0),
+                             tied(3.0, 0.0, 0.0, 2.0), tied(4.0, 0.0, 0.0, -kNaN)},
+                            "nan: NaN theta");
+    check_order_independent({tied(1.0, kNaN, kNaN, kNaN), tied(2.0, kNaN, 1.0, 0.0),
+                             tied(3.0, 1.0, kNaN, 2.0), tied(4.0, 2.0, 0.0, kNaN)},
+                            "nan: NaN in several fields");
+}
+
 // Random candidate sets with heavy hit sharing (a small hit pool), exact
 // copies, failed fits, chi2 ties and a range of maxSharedHits, so every
 // branch of the clash rule is exercised.
@@ -216,6 +281,7 @@ int main() {
     exact_copies();
     hitless();
     no_clash();
+    nan_tie_breaks();
     random_equivalence();
     if (failures == 0)
         std::printf("test_resolve_tracks: all checks passed\n");
