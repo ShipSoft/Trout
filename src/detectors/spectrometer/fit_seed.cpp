@@ -8,8 +8,10 @@
 #include "detectors/spectrometer/TrackCandidate.hpp"
 #include "detectors/spectrometer/WindowContext.hpp"
 #include "detectors/spectrometer/generate_seeds.hpp"
+#include "io/StrawTiming.hpp"
 
 #include <Acts/Definitions/Units.hpp>
+#include <spdlog/spdlog.h>
 
 #include <SHiP/TrackFitResult.hpp>
 #include <algorithm>
@@ -48,9 +50,25 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
              if (!seed)
                  return results;
              auto candidates = ctx->ckf->findCandidateHits(*seed, *ctx->measurements);
+             // The seed margins (io/StrawTiming.hpp) assume a candidate seeded
+             // at s uses hits in [s - HTS, s + F + HTS]. The CKF gates on its
+             // predicted time, which follows the running q/p, so enforce the
+             // range here rather than rely on the prediction staying within F
+             // of the seed.
+             double const s = m0.time;
+             double const hitLo = s - (kStrawHitTimeSelectionNs * Acts::UnitConstants::ns);
+             double const hitHi =
+                 s + ((kStrawMaxFlightNs + kStrawHitTimeSelectionNs) * Acts::UnitConstants::ns);
              for (auto const& hits : candidates) {
                  if (hits.size() < kMinHitsPerTrack)
                      continue;
+                 if (std::ranges::any_of(hits, [&](auto const idx) {
+                         return meas[idx].time < hitLo || meas[idx].time > hitHi;
+                     })) {
+                     spdlog::debug(
+                         "fit_seed: dropped a candidate with a hit outside the seed's time range");
+                     continue;
+                 }
                  TrackCandidate candidate{ctx->ckf->refit(*seed, *ctx->measurements, hits), {}};
                  // Owned by its earliest hit's time (see TrackCandidate);
                  // the fitted times are in fit.fitted_measurements_t.

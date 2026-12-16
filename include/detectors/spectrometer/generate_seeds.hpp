@@ -22,10 +22,11 @@ struct SeedHitPair {
     ActsExamples::Index idx1{0};
 };
 
-// generate_seeds (window layer, unfold): walks every station-1/station-2 hit
-// pair in the window, applying a time-coincidence cut (seed_time_cut_ns, via
-// WindowContext::seedTimeCut) and a forward-direction cut, and spawns one
-// "seed"-layer child data cell per surviving pair. No static
+// generate_seeds (window layer, unfold): pairs each station-1 hit in the seed
+// range with the station-2 hits close enough in time (sorted by time, so a
+// range search, not every pair), applies a time-coincidence cut
+// (seed_time_cut_ns, via WindowContext::seedTimeCut) and a forward-direction
+// cut, and spawns one "seed"-layer child data cell per surviving pair. No static
 // `total` is declared for the "seed" layer — phlex::unfold sizes it
 // dynamically at runtime.
 void register_generate_seeds(ModuleProxy const& m, phlex::experimental::identifier const& layer,

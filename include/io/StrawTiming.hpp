@@ -43,7 +43,9 @@ inline constexpr double kStrawMaxFlightNs = 100.0;
 // owns. With HTS = kStrawHitTimeSelectionNs and F = kStrawMaxFlightNs:
 //   - a track seeded at s (its station-1 hit time) uses hits in
 //     [s - HTS, s + F + HTS]: the CKF gates each hit on the predicted time,
-//     s plus the flight time to that surface (0..F, tracks go forward);
+//     s plus the flight time to that surface (0..F, tracks go forward).
+//     The prediction follows the running q/p, so fit_seed also drops any
+//     candidate with a hit outside this range: it holds by construction;
 //   - an owned track X has time t_X (its earliest hit) in the owned slice,
 //     and t_X >= s_X - HTS;
 //   - a clashing candidate Y shares a hit h with X, so

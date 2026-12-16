@@ -110,6 +110,13 @@ void exact_copies() {
     check(written({w1}, 1.0) == 1, "copies: an exact copy is written once");
 }
 
+// A candidate with no hits is not a track: never written, alone or copied.
+void hitless() {
+    auto const e = candidate(1.0, 500.0, {});
+    auto const w1 = resolve_tracks({e, e}, kW1, kMaxSharedHits);
+    check(written({w1}, 1.0) == 0, "hitless: a candidate with no hits is not written");
+}
+
 // Tracks sharing no more than maxSharedHits hits are all kept, each by its
 // owner only.
 void no_clash() {
@@ -149,12 +156,12 @@ std::vector<double> reference(std::vector<TrackCandidate> const& candidates,
 }
 
 // Random candidate sets with heavy hit sharing (a small hit pool), exact
-// copies, failed fits, chi2 ties, hitless candidates and a range of
-// maxSharedHits, so every branch of the clash rule is exercised.
+// copies, failed fits, chi2 ties and a range of maxSharedHits, so every
+// branch of the clash rule is exercised.
 void random_equivalence() {
     std::mt19937 rng{20261215};  // fixed: reproducible failures
     std::uniform_int_distribution<std::size_t> nCandidates{0, 40};
-    std::uniform_int_distribution<std::size_t> nHits{0, 6};
+    std::uniform_int_distribution<std::size_t> nHits{1, 6};
     std::uniform_int_distribution<std::uint64_t> hitPool{0, 30};
     std::uniform_int_distribution<int> chi2Level{0, 3};  // few values, so ties happen
     std::uniform_real_distribution<double> time{-1000.0, 5000.0};
@@ -207,6 +214,7 @@ int main() {
     chain_across_boundary();
     pair_across_boundary();
     exact_copies();
+    hitless();
     no_clash();
     random_equivalence();
     if (failures == 0)

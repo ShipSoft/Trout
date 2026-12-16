@@ -12,9 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <memory>
-#include <optional>
 #include <spdlog/spdlog.h>
 #include <utility>
 #include <vector>
@@ -33,17 +31,15 @@ namespace {
 // acceptance cut — tighten or loosen based on how it affects yield.
 constexpr double kMinForwardCosine = 0.9;
 
-// unfold's "Object": built once per window from WindowContext, holds the
-// station-1/station-2 hit index lists, and does the "find the next
-// time-coincident, forward-going pair" scan itself. phlex's unfold calls
-// its predicate and unfold function once per *produced* child — there's no
-// built-in "skip this one" — so to apply the cuts without spawning a child
-// per rejected pair, the running state is "the next known-valid flat index
-// (or none)", pre-scanned here and after each produced seed.
+// unfold's "Object": built once per window from WindowContext. phlex's
+// unfold calls its predicate and unfold function once per *produced* child,
+// with no built-in "skip this one", so the constructor finds every seed up
+// front (time-coincident, forward-going station-1/station-2 pairs) and the
+// unfold just walks that list; its state is the index of the next seed.
 class SeedGenObject {
    public:
-    explicit SeedGenObject(std::shared_ptr<WindowContext> const& ctx) : ctx_{ctx} {
-        if (!ctx_ || !ctx_->measurements)
+    explicit SeedGenObject(std::shared_ptr<WindowContext> const& ctx) {
+        if (!ctx || !ctx->measurements)
             return;
 
         // Station geometry ids assigned in acts_geometry_provider.cpp: volume 1,
@@ -54,98 +50,61 @@ class SeedGenObject {
         // are seeded by the windows owning them (resolve_tracks keeps each
         // track only in its owner), and seeding them here too would just
         // repeat the CKF work in every overlapping window.
-        auto const& meas = ctx_->measurements->measurements();
-        auto const seedRange = ctx_->window.padded(kStrawSeedPadding);
+        auto const& meas = ctx->measurements->measurements();
+        auto const seedRange = ctx->window.padded(kStrawSeedPadding);
         double const seedLo = seedRange.lo * Acts::UnitConstants::ns;
         double const seedHi = seedRange.hi * Acts::UnitConstants::ns;
+        std::vector<ActsExamples::Index> hits1;
         for (auto const& sl :
-             ActsExamples::selectModule(ctx_->measurements->sourceLinks(), station1Id)) {
+             ActsExamples::selectModule(ctx->measurements->sourceLinks(), station1Id)) {
             double const t = meas[sl.index()].time;
             if (t >= seedLo && t < seedHi)
-                hits1_.push_back(sl.index());
+                hits1.push_back(sl.index());
         }
+        // Station-2 hits as (time, index), sorted by time, so each station-1
+        // hit's partners are one range: a seed has |(t2 - t1) - d/c| <= cut,
+        // with d the distance between the hits, d >= 0 and (given the forward
+        // cut) d/c <= F (kStrawMaxFlightNs), so t2 - t1 lies in
+        // [-cut, F + cut]. Searching only that range finds the same seeds as
+        // trying every pair.
+        std::vector<std::pair<double, ActsExamples::Index>> hits2;
         for (auto const& sl :
-             ActsExamples::selectModule(ctx_->measurements->sourceLinks(), station2Id))
-            hits2_.push_back(sl.index());
-        if (spdlog::should_log(spdlog::level::debug)) {
-            log_counts();
-        }
-    }
+             ActsExamples::selectModule(ctx->measurements->sourceLinks(), station2Id))
+            hits2.emplace_back(meas[sl.index()].time, sl.index());
+        std::ranges::sort(hits2);
 
-    std::optional<std::size_t> initial_value() const { return find_next_valid(0); }
-
-    // Scans forward from flat index `from` (over hits1_.size() x hits2_.size())
-    // for the next pair within the time-coincidence window AND whose implied
-    // direction is forward-going enough (see kMinForwardCosine), or nullopt
-    // if none remain. Shared by initial_value() and the unfold function.
-    std::optional<std::size_t> find_next_valid(std::size_t from) const {
-        if (hits1_.empty() || hits2_.empty())
-            return std::nullopt;
-        auto const& meas = ctx_->measurements->measurements();
-        auto const total = hits1_.size() * hits2_.size();
-
-        for (std::size_t k = from; k < total; ++k) {
-            auto const i = k / hits2_.size();
-            auto const j = k % hits2_.size();
-            auto const& m0 = meas[hits1_[i]];
-            auto const& m1 = meas[hits2_[j]];
-            double const dt = std::abs(
-                (m1.time - m0.time) -
-                (m1.global - m0.global).norm());  // This is the time difference with the expected
-                                                  // from straight line flight at c
-            if (dt > seedTimeCut())
-                continue;
-            Acts::Vector3 const dir = (m1.global - m0.global).normalized();
-            if (dir.z() >= kMinForwardCosine)
-                return k;
-        }
-        return std::nullopt;
-    }
-
-    SeedHitPair seedAt(std::size_t k) const {
-        auto const i = k / hits2_.size();
-        auto const j = k % hits2_.size();
-        return SeedHitPair{hits1_[i], hits2_[j]};
-    }
-
-   private:
-    // The seed coincidence cut (seed_time_cut_ns), in ACTS units.
-    double seedTimeCut() const { return ctx_->seedTimeCut * Acts::UnitConstants::ns; }
-
-    // Diagnostic: how many seeds this window can produce. Counting them
-    // exactly needs the full hits1 x hits2 scan, so count, in n1 log n2, the
-    // station-2 hits that could pass the coincidence cut instead. That cut is
-    // |(t2 - t1) - d/c| <= cut, with d the distance between the hits: d >= 0
-    // and d/c <= F (kStrawMaxFlightNs), so every seed has t2 - t1 in
-    // [-cut, F + cut]. Counting that range is an upper bound (looser than the
-    // ~11 ns station 1 -> 2 flight needs, and it skips the forward cut).
-    void log_counts() const {
-        auto const& meas = ctx_->measurements->measurements();
-        std::vector<double> times2;
-        times2.reserve(hits2_.size());
-        for (auto const idx : hits2_)
-            times2.push_back(meas[idx].time);
-        std::ranges::sort(times2);
-
+        double const cut = ctx->seedTimeCut * Acts::UnitConstants::ns;
         double const maxFlight = kStrawMaxFlightNs * Acts::UnitConstants::ns;
-        std::uint64_t pairs = 0;
-        for (auto const idx : hits1_) {
-            double const t = meas[idx].time;
-            pairs += static_cast<std::uint64_t>(
-                std::ranges::upper_bound(times2, t + maxFlight + seedTimeCut()) -
-                std::ranges::lower_bound(times2, t - seedTimeCut()));
+        for (auto const i1 : hits1) {
+            auto const& m0 = meas[i1];
+            for (auto it = std::ranges::lower_bound(hits2, m0.time - cut, {},
+                                                    &std::pair<double, ActsExamples::Index>::first);
+                 it != hits2.end() && it->first <= m0.time + maxFlight + cut; ++it) {
+                auto const& m1 = meas[it->second];
+                Acts::Vector3 const delta = m1.global - m0.global;
+                // In ACTS units c = 1, so the distance is the flight time at
+                // beta = 1 and dt is the measured time difference minus it.
+                double const dt = std::abs((m1.time - m0.time) - delta.norm());
+                if (dt > cut)
+                    continue;
+                if (delta.normalized().z() >= kMinForwardCosine)
+                    seeds_.push_back(SeedHitPair{.idx0 = i1, .idx1 = it->second});
+            }
         }
-        auto const& w = ctx_->window;
+
+        auto const& w = ctx->window;
         spdlog::debug(
             "generate_seeds: window {} owning [{}, {}) ns: {} measurements, {} station-1 hits in "
-            "seed "
-            "range, {} station-2 hits, {} time-coincident pairs (upper bound on seeds)",
-            w.index, w.own_lo, w.own_hi, meas.size(), hits1_.size(), hits2_.size(), pairs);
+            "seed range, {} station-2 hits, {} seeds",
+            w.index, w.own_lo, w.own_hi, meas.size(), hits1.size(), hits2.size(), seeds_.size());
     }
 
-    std::shared_ptr<WindowContext> ctx_;
-    std::vector<ActsExamples::Index> hits1_;
-    std::vector<ActsExamples::Index> hits2_;
+    std::size_t initial_value() const { return 0; }
+    std::size_t size() const { return seeds_.size(); }
+    SeedHitPair const& seedAt(std::size_t k) const { return seeds_[k]; }
+
+   private:
+    std::vector<SeedHitPair> seeds_;
 };
 
 }  // namespace
@@ -154,11 +113,9 @@ void register_generate_seeds(ModuleProxy const& m, phlex::experimental::identifi
                              std::string const& seedLayerName) {
     m.unfold<SeedGenObject>(
          "generate_seeds",
-         [](SeedGenObject const&, std::optional<std::size_t> next) { return next.has_value(); },
-         [](SeedGenObject const& obj, std::optional<std::size_t> current) {
-             auto const seed = obj.seedAt(*current);
-             auto const next = obj.find_next_valid(*current + 1);
-             return std::make_pair(next, seed);
+         [](SeedGenObject const& obj, std::size_t next) { return next < obj.size(); },
+         [](SeedGenObject const& obj, std::size_t current) {
+             return std::make_pair(current + 1, obj.seedAt(current));
          },
          seedLayerName, phlex::concurrency::unlimited)
         .input_family(phlex::product_selector{

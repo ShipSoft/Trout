@@ -30,6 +30,8 @@ namespace SHiP::trout {
 //   3. Of the kept tracks, return those whose time (earliest hit) the window
 //      owns.
 //
+// Candidates with no hits are dropped (fit_seed never produces them).
+//
 // Step 2 is deliberately local, not a greedy pass: a track's fate depends
 // only on the candidates that clash with it, not on a chain of clashes
 // through them. The owner window seeds every candidate that can clash with a

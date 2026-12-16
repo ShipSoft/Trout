@@ -88,13 +88,12 @@ std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> con
     // are decided: the others are written, if at all, by their own window.
     std::vector<SHiP::TrackFitResult> tracks;
     std::vector<std::size_t> rivals;  // reused across candidates
-    bool emptySeen = false;           // a better-ranked candidate with no hits
     for (std::size_t r = 0; r < order.size(); ++r) {
         auto const& c = candidates[order[r]];
-        bool const empty = c.hitIds.empty();
-        bool const emptyCopy = empty && emptySeen;
-        emptySeen = emptySeen || empty;
-        if (!window.owns(c.ownTime))
+        // fit_seed drops candidates under kMinHitsPerTrack, so this never
+        // skips anything today; a hitless candidate isn't a track, and the
+        // index couldn't see two of them as copies.
+        if (c.hitIds.empty() || !window.owns(c.ownTime))
             continue;
         // One entry per (better-ranked candidate, hit it shares with c);
         // after sorting, each run is one rival and its length the number of
@@ -105,10 +104,7 @@ std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> con
                  it != index.end() && it->hit == h && it->rank < r; ++it)
                 rivals.push_back(it->rank);
         std::ranges::sort(rivals);
-        // Two hitless candidates are exact copies but share no hit, so the
-        // index can't see them; never the case in practice (fit_seed drops
-        // candidates under kMinHitsPerTrack), kept so the rule is exact.
-        bool outranked = emptyCopy;
+        bool outranked = false;
         for (auto i = rivals.begin(); i != rivals.end() && !outranked;) {
             auto const j = std::upper_bound(i, rivals.end(), *i);
             auto const shared = static_cast<std::size_t>(j - i);
