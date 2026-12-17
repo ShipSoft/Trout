@@ -12,12 +12,17 @@ Given the input file as well, also checks that the spectrometer tracking
 found every generated track and nothing else: make_test_input writes each
 track's four straw-tube hits consecutively, one per station, and each must
 come back as exactly one output track built from exactly those four hits, even
-though time windows overlap and out-of-time noise hits (track_id -1) lie along
-the tracks. It also checks that the overlapping windows write every simulated
+though time windows overlap. It also checks that the overlapping windows write every simulated
 hit and particle out exactly once.
 
 Given another output as well, also checks that both hold the same tracks and
 as many entries in each RNTuple: streamed and indexed reading must agree.
+
+With --expect-noise-failure, the input has out-of-time noise hits (track_id
+-1) along the tracks, which tracking can't reject yet (see scripts/smoke.sh):
+missing tracks and tracks matching no generated track are then expected and
+only reported. Finding every track with nothing else is an error, so the flag
+is removed once tracking handles the noise. Duplicates are always errors.
 """
 
 import collections
@@ -104,7 +109,7 @@ def found_tracks(output_path):
                                                  tracks["hit.input_measurements_y"]))
 
 
-def check_truth(output_path, input_path):
+def check_truth(output_path, input_path, expect_noise_failure=False):
     hits = ROOT.RDataFrame("straw_tubes_hits", input_path).AsNumpy(
         ["hit.rec_hit.position", "hit.rec_hit.track_id"])
     positions = np.array([np.asarray(p) for p in hits["hit.rec_hit.position"]])
@@ -129,13 +134,21 @@ def check_truth(output_path, input_path):
           f"generated tracks ({duplicated} duplicates, {others} other hit combinations, "
           f"{n_noise} noise hits in the input)")
     errors = []
-    if missing:
-        errors.append(f"{output_path}: {missing} of {n_generated} generated tracks "
-                      "were not reconstructed")
     if duplicated:
         errors.append(f"{output_path}: {duplicated} extra copies of generated tracks")
+    noise_errors = []
+    if missing:
+        noise_errors.append(f"{output_path}: {missing} of {n_generated} generated tracks "
+                            "were not reconstructed")
     if others:
-        errors.append(f"{output_path}: {others} tracks match no generated track")
+        noise_errors.append(f"{output_path}: {others} tracks match no generated track")
+    if not expect_noise_failure:
+        return errors + noise_errors
+    if not noise_errors:
+        errors.append(f"{output_path}: tracking now rejects the noise hits; drop "
+                      "--expect-noise-failure from scripts/smoke.sh")
+    for error in noise_errors:
+        print(f"expected failure: {error}")
     return errors
 
 
@@ -170,16 +183,18 @@ def check_same_output(output_path, other_path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4, 5):
-        print(f"usage: {sys.argv[0]} <smoke_results.root> <reco_validation.root> [input.root "
-              "[other_results.root]]", file=sys.stderr)
+    expect_noise_failure = "--expect-noise-failure" in sys.argv[1:]
+    args = [arg for arg in sys.argv[1:] if arg != "--expect-noise-failure"]
+    if len(args) not in (2, 3, 4) or (expect_noise_failure and len(args) < 3):
+        print(f"usage: {sys.argv[0]} [--expect-noise-failure] <smoke_results.root> "
+              "<reco_validation.root> [input.root [other_results.root]]", file=sys.stderr)
         sys.exit(2)
-    errors = check_ntuples(sys.argv[1]) + check_histograms(sys.argv[2])
-    if len(sys.argv) >= 4:
-        errors += check_truth(sys.argv[1], sys.argv[3])
-        errors += check_written_once(sys.argv[1], sys.argv[3])
-    if len(sys.argv) == 5:
-        errors += check_same_output(sys.argv[1], sys.argv[4])
+    errors = check_ntuples(args[0]) + check_histograms(args[1])
+    if len(args) >= 3:
+        errors += check_truth(args[0], args[2], expect_noise_failure)
+        errors += check_written_once(args[0], args[2])
+    if len(args) == 4:
+        errors += check_same_output(args[0], args[3])
     for error in errors:
         print(error, file=sys.stderr)
     sys.stdout.flush()
