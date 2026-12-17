@@ -8,7 +8,7 @@ function(params)
     total_spills: 1,
     // Path to shannon's digitised-hit output (or a make_test_input file).
     input_file: error 'input_file is required',
-    db_file: '../geometry/my_ship_geometry.db',
+    db_file: '../timber/my_ship_geometry.db',
     // Spectrometer field map in the SHiP field-map format. By default the
     // map and its placement come from the placements.json that
     // ship-field-maps installs under $SHIPFIELD_ROOT/share/field/ (`magnet`
