@@ -97,6 +97,14 @@ using SHiP::trout::TimeWindowing;
 // RNTuple: a stable id for the hit across overlapping windows. A window's
 // hits (and ids, in the same order) come in file order. Not thread-safe:
 // SharedWindows below locks it.
+//
+// Streamed mode assumes windows are asked for roughly in order. Serving
+// window i reads up to its padded end plus max_lag, and the buffer is only
+// pruned below the first window not yet served. So asking for a late window
+// first buffers every hit up to it, the whole RNTuple for the last window,
+// and that memory stays until the earlier windows have been served. Indexed
+// mode has no such cost. Like pending_ in SharedWindows below, this needs
+// backpressure from phlex to bound.
 template <typename Hit>
 class WindowedStream {
    public:
