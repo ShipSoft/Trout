@@ -24,6 +24,9 @@ PHLEX_REGISTER_ALGORITHMS(m, config) {
              return particles ? *particles : std::vector<SHiP::SimParticle>{};
          },
          phlex::concurrency::unlimited)
+        // rntuple_source only provides sim_particles if the workflow sets
+        // `sim_particles: true` (off by default in reconstruction.libsonnet);
+        // without it phlex fails at graph setup with an unresolved product.
         .input_family(phlex::product_selector{
             .creator = "rntuple_source", .layer = layer, .suffix = "sim_particles"})
         .output_product_suffixes("processed_value");
