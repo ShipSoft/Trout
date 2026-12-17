@@ -3,6 +3,10 @@
 // pipeline, optionally the per-subdetector placeholder recos, and the
 // output/validation module. Per-workflow files only set the parameters.
 function(params)
+  // `+ params` keeps unknown keys, so a renamed parameter would otherwise be
+  // ignored without a word.
+  assert !std.objectHas(params, 'total_spills') && !std.objectHas(params, 'max_spills')
+         : 'total_spills and max_spills were replaced by max_windows';
   local p = {
     simulation: true,
     // Also read and write out sim_particles (only with simulation). Off by
