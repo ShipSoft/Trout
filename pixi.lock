@@ -2,13 +2,13 @@ version: 7
 platforms:
 - name: linux-64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=x86_64
 - name: linux-aarch64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=aarch64
@@ -209,6 +209,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/portalocker-4.4.2-py314hdafbbf9_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/psutil-7.2.2-py314hfe1a184_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pthread-stubs-0.4-h7cc23a3_1004.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/pythia8-8.318-py314hb61f079_102.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.14.10-hcd007b5_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyyaml-6.0.3-py314h93e9acf_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyzmq-27.3.0-py312h8a5ba0d_1.conda
@@ -394,16 +395,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h1c7f545_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-h4c7f3f4_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/pythia8-8.318-py314hd00ab0a_100.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314hac8cc23_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root_base-6.42.00-cxx23_h5cd3b85_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.6.0-h536c456_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.7.0-h536c456_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometry-0.3.0-h1c7f545_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometryservice-0.6.0-h1c7f545_3.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -599,6 +599,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/portalocker-4.4.2-py314ha42fa4b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/psutil-7.2.2-py314ha22a00f_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pthread-stubs-0.4-h5bc82ec_1004.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pythia8-8.318-py314h033f2f8_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/python-3.14.10-hbec3b18_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyyaml-6.0.3-py314ha6eade7_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyzmq-27.3.0-py312h08ee891_1.conda
@@ -784,16 +785,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h300e7cd_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h707e68a_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/pythia8-8.318-py314h1e09381_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hfb46a74_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root_base-6.42.00-cxx23_h4f4616b_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.6.0-h1fb7882_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.7.0-h1fb7882_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometry-0.3.0-h300e7cd_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometryservice-0.6.0-h91f2790_4.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -986,6 +986,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/portalocker-4.4.2-py314hdafbbf9_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/psutil-7.2.2-py314hfe1a184_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pthread-stubs-0.4-h7cc23a3_1004.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/pythia8-8.318-py314hb61f079_102.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.14.10-hcd007b5_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyyaml-6.0.3-py314h93e9acf_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyzmq-27.3.0-py312h8a5ba0d_1.conda
@@ -1170,16 +1171,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h1c7f545_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-h4c7f3f4_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/pythia8-8.318-py314hd00ab0a_100.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314hac8cc23_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root_base-6.42.00-cxx23_h5cd3b85_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.6.0-h536c456_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.7.0-h536c456_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometry-0.3.0-h1c7f545_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometryservice-0.6.0-h1c7f545_3.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -1366,6 +1366,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/portalocker-4.4.2-py314ha42fa4b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/psutil-7.2.2-py314ha22a00f_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pthread-stubs-0.4-h5bc82ec_1004.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pythia8-8.318-py314h033f2f8_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/python-3.14.10-hbec3b18_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyyaml-6.0.3-py314ha6eade7_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyzmq-27.3.0-py312h08ee891_1.conda
@@ -1550,16 +1551,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h300e7cd_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h707e68a_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/pythia8-8.318-py314h1e09381_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hfb46a74_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root_base-6.42.00-cxx23_h4f4616b_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.6.0-h1fb7882_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.7.0-h1fb7882_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometry-0.3.0-h300e7cd_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometryservice-0.6.0-h91f2790_4.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -1754,6 +1754,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/portalocker-4.4.2-py314hdafbbf9_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/psutil-7.2.2-py314hfe1a184_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pthread-stubs-0.4-h7cc23a3_1004.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/pythia8-8.318-py314hb61f079_102.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.14.10-hcd007b5_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyyaml-6.0.3-py314h93e9acf_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyzmq-27.3.0-py312h8a5ba0d_1.conda
@@ -1938,16 +1939,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h1c7f545_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-h4c7f3f4_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/pythia8-8.318-py314hd00ab0a_100.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314hac8cc23_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root_base-6.42.00-cxx23_h5cd3b85_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.6.0-h536c456_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.7.0-h536c456_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometry-0.3.0-h1c7f545_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometryservice-0.6.0-h1c7f545_3.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -2136,6 +2136,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/portalocker-4.4.2-py314ha42fa4b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/psutil-7.2.2-py314ha22a00f_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pthread-stubs-0.4-h5bc82ec_1004.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pythia8-8.318-py314h033f2f8_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/python-3.14.10-hbec3b18_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyyaml-6.0.3-py314ha6eade7_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyzmq-27.3.0-py312h08ee891_1.conda
@@ -2320,16 +2321,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h300e7cd_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h707e68a_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/pythia8-8.318-py314h1e09381_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hfb46a74_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root_base-6.42.00-cxx23_h4f4616b_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.6.0-h1fb7882_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.7.0-h1fb7882_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometry-0.3.0-h300e7cd_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometryservice-0.6.0-h91f2790_4.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -2523,6 +2523,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/portalocker-4.4.2-py314hdafbbf9_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/psutil-7.2.2-py314hfe1a184_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pthread-stubs-0.4-h7cc23a3_1004.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/pythia8-8.318-py314hb61f079_102.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.14.10-hcd007b5_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyyaml-6.0.3-py314h93e9acf_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyzmq-27.3.0-py312h8a5ba0d_1.conda
@@ -2708,16 +2709,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h1c7f545_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-h4c7f3f4_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/pythia8-8.318-py314hd00ab0a_100.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314hac8cc23_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root_base-6.42.00-cxx23_h5cd3b85_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.6.0-h536c456_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.7.0-h536c456_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometry-0.3.0-h1c7f545_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometryservice-0.6.0-h1c7f545_3.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -2905,6 +2905,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/portalocker-4.4.2-py314ha42fa4b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/psutil-7.2.2-py314ha22a00f_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pthread-stubs-0.4-h5bc82ec_1004.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pythia8-8.318-py314h033f2f8_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/python-3.14.10-hbec3b18_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyyaml-6.0.3-py314ha6eade7_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyzmq-27.3.0-py312h08ee891_1.conda
@@ -3090,16 +3091,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h300e7cd_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h707e68a_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/pythia8-8.318-py314h1e09381_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hfb46a74_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root_base-6.42.00-cxx23_h4f4616b_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.6.0-h1fb7882_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.7.0-h1fb7882_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometry-0.3.0-h300e7cd_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometryservice-0.6.0-h91f2790_4.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -3303,6 +3303,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/psutil-7.2.2-py314hfe1a184_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pthread-stubs-0.4-h7cc23a3_1004.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyrsistent-0.20.0-py314h89acca1_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/pythia8-8.318-py314hb61f079_102.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.14.10-hcd007b5_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyyaml-6.0.3-py314h93e9acf_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pyzmq-27.3.0-py312h8a5ba0d_1.conda
@@ -3486,16 +3487,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h1c7f545_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-ha85348d_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-h4c7f3f4_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/pythia8-8.318-py314hd00ab0a_100.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314hac8cc23_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root_base-6.42.00-cxx23_h5cd3b85_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.6.0-h536c456_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.7.0-h536c456_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometry-0.3.0-h1c7f545_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometryservice-0.6.0-h1c7f545_3.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -3693,6 +3693,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/psutil-7.2.2-py314ha22a00f_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pthread-stubs-0.4-h5bc82ec_1004.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyrsistent-0.20.0-py314h35c850b_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pythia8-8.318-py314h033f2f8_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/python-3.14.10-hbec3b18_100_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyyaml-6.0.3-py314ha6eade7_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pyzmq-27.3.0-py312h08ee891_1.conda
@@ -3876,16 +3877,15 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h300e7cd_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-hc2fd952_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h707e68a_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/pythia8-8.318-py314h1e09381_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hfb46a74_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root_base-6.42.00-cxx23_h4f4616b_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.6.0-h1fb7882_1.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.7.0-h1fb7882_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometry-0.3.0-h300e7cd_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometryservice-0.6.0-h91f2790_4.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
@@ -7215,6 +7215,31 @@ packages:
   run_exports: {}
   size: 114181
   timestamp: 1788558113181
+- conda: https://conda.anaconda.org/conda-forge/linux-64/pythia8-8.318-py314hb61f079_102.conda
+  sha256: c65406edf246b6f096a9dafb5f3211c0df075135291c02b5a2bc8adcb9557d09
+  md5: 4f48de3311495d8d697124c13d0d003d
+  depends:
+  - python
+  - fastjet-cxx-devel
+  - zlib
+  - _x86_64-microarch-level >=1
+  - libgcc >=15
+  - libstdcxx >=15
+  - __glibc >=2.17,<3.0.a0
+  - libzlib >=1.3.2,<2.0a0
+  - hepmc3 >=3.3.1,<3.4.0a0
+  - python_abi 3.14.* *_cp314
+  - lhapdf >=6.5.6,<6.6.0a0
+  - fastjet-cxx >=3.5.3,<3.6.0a0
+  - hepmc2 >=2.6.11,<2.7.0a0
+  license: GPL-2.0-only
+  license_family: GPL
+  purls: []
+  run_exports:
+    weak:
+    - pythia8 >=8.318,<8.319.0a0
+  size: 29881365
+  timestamp: 1797060026340
 - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.14.10-hcd007b5_100_cp314.conda
   build_number: 100
   sha256: bb457298c776d0edd30d727d96629e57df63e9a4ba2dd11553019267b61ef5f4
@@ -11365,6 +11390,29 @@ packages:
   run_exports: {}
   size: 113742
   timestamp: 1788559547853
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pythia8-8.318-py314h033f2f8_2.conda
+  sha256: 587be3922836b1f291090cea027b18ff6da4e8facc97aa07f806f8d87160b8aa
+  md5: e87285a80b77b100e11baf236b24fe3a
+  depends:
+  - python
+  - fastjet-cxx-devel
+  - zlib
+  - libgcc >=15
+  - libstdcxx >=15
+  - fastjet-cxx >=3.5.3,<3.6.0a0
+  - lhapdf >=6.5.6,<6.6.0a0
+  - python_abi 3.14.* *_cp314
+  - hepmc2 >=2.6.11,<2.7.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - hepmc3 >=3.3.1,<3.4.0a0
+  license: GPL-2.0-only
+  license_family: GPL
+  purls: []
+  run_exports:
+    weak:
+    - pythia8 >=8.318,<8.319.0a0
+  size: 28686958
+  timestamp: 1797060037125
 - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/python-3.14.10-hbec3b18_100_cp314.conda
   build_number: 100
   sha256: 1d3db41917590d2a665e2400844d08698f1352ceaf0ff07a98161b54eb346ef2
@@ -14554,27 +14602,27 @@ packages:
   run_exports: {}
   size: 24791
   timestamp: 1792622774790
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-ha85348d_1.conda
-  sha256: 2e4b5f086251b44abe68d05ae04db564844d7d39f4fdead46ab0fb5f8edc7065
-  md5: 164e7f94f4d40db3d814d04d1434fa77
+- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
+  sha256: 5eef987aca30f833f8b9dbd2f80371f7f0fe024bb52de9bccaa0b294434b4fbc
+  md5: e9429980e1e27d7ac78a80a099a5a2b3
   depends:
-  - field-service-core ==0.6.0 h1c7f545_1
+  - field-service-core ==0.6.0 h054f974_5
   - acts-core
   - libboost-devel
   - eigen
   - libstdcxx >=15
   - libgcc >=15
   - __glibc >=2.17,<3.0.a0
-  - shipdatamodel >=0.6.0,<0.7.0a0
+  - shipdatamodel >=0.7.0,<0.8.0a0
   license: LGPL-3.0-or-later
   run_exports:
     weak:
     - field-service-acts >=0.6.0,<0.7.0a0
-  size: 61736
-  timestamp: 1795770839317
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h1c7f545_1.conda
-  sha256: f5d511bad22342c8602868b18df68b24292b88a106eaa5b2f4910b3b5232cae9
-  md5: 3a7652a531e8237b3bcecf77f380ec1d
+  size: 60907
+  timestamp: 1797543285878
+- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
+  sha256: a57ed34057c4b3862562acfb948bcee74031c390406721766ae5938839c806c7
+  md5: ffbd134c248438a10ca5d157db7dd735
   depends:
   - mp-units
   - mdspan
@@ -14583,47 +14631,47 @@ packages:
   - libgcc >=15
   - __glibc >=2.17,<3.0.a0
   - mp-units >=2.5.0,<2.6.0a0
-  - shipdatamodel >=0.6.0,<0.7.0a0
+  - shipdatamodel >=0.7.0,<0.8.0a0
   license: LGPL-3.0-or-later
   run_exports:
     weak:
     - field-service-core >=0.6.0,<0.7.0a0
-  size: 129036
-  timestamp: 1795770839317
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-ha85348d_1.conda
-  sha256: 59c5dd77eb51036975db46685e13753f1eaa704134e332b3f20ae2c5d7a9ea36
-  md5: 8340873168f169287f562d1fb53e600d
+  size: 128443
+  timestamp: 1797543285878
+- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
+  sha256: d0c519e870e853bb5de929de1596ad7bf426d30e4a786bb5199c6dd06175317b
+  md5: 5b27806b2f4c543024d3c787c30faa9b
   depends:
-  - field-service-core ==0.6.0 h1c7f545_1
+  - field-service-core ==0.6.0 h054f974_5
   - libstdcxx >=16.2
   - libstdcxx >=15
   - libgcc >=15
   - __glibc >=2.17,<3.0.a0
   - mp-units >=2.5.0,<2.6.0a0
-  - root_cxx_standard ==23
-  - shipdatamodel >=0.6.0,<0.7.0a0
   - root_base >=6.42.0,<6.42.1.0a0
+  - shipdatamodel >=0.7.0,<0.8.0a0
+  - root_cxx_standard ==23
   license: LGPL-3.0-or-later
   run_exports:
     weak:
     - field-service-mapio >=0.6.0,<0.7.0a0
-  size: 240400
-  timestamp: 1795770839317
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-h4c7f3f4_1.conda
-  sha256: 234b3553bf6a161c333e7181817ddda8769e1f598ad0e04198cef21ad1eec81d
-  md5: 6f3f73630c7038ef9007d05ce3a32724
+  size: 239773
+  timestamp: 1797543285878
+- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
+  sha256: 455682f388558f26831920030daeca1123b4b3e657b581d4044b565105532b5a
+  md5: 434a807b4367165ea83b624848da3ad2
   depends:
-  - field-service-mapio ==0.6.0 ha85348d_1
+  - field-service-mapio ==0.6.0 hc17c8a5_5
   - libstdcxx >=15
   - libgcc >=15
   - __glibc >=2.17,<3.0.a0
-  - root_cxx_standard ==23
-  - shipdatamodel >=0.6.0,<0.7.0a0
   - root_base >=6.42.0,<6.42.1.0a0
+  - shipdatamodel >=0.7.0,<0.8.0a0
+  - root_cxx_standard ==23
   license: LGPL-3.0-or-later
   run_exports: {}
-  size: 218175
-  timestamp: 1795770839317
+  size: 217621
+  timestamp: 1797543285878
 - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
   sha256: 3584db6d2b6915d6f62f1c650b2a715a42e2c7bb4182e33a76c466fde973481b
   md5: 7d55cc938f73aa89ce2cbb8bdcfa5fe2
@@ -14669,29 +14717,6 @@ packages:
     - phlex >=0.4.3,<0.5.0a0
   size: 1097993
   timestamp: 1795770839357
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/pythia8-8.318-py314hd00ab0a_100.conda
-  sha256: a68acd784c448ce30d719d42e89383eaec266acd7df1ac4dbdfb4d4193709a33
-  md5: 523499ebec48ce38536e78c9854926a9
-  depends:
-  - python
-  - fastjet-cxx-devel
-  - hepmc3 >=3.3.0,<3.4.0a0
-  - zlib
-  - libgcc >=15
-  - libstdcxx >=15
-  - _x86_64-microarch-level >=1
-  - __glibc >=2.17,<3.0.a0
-  - libzlib >=1.3.2,<2.0a0
-  - fastjet-cxx >=3.5.3,<3.6.0a0
-  - lhapdf >=6.5.6,<6.6.0a0
-  - hepmc2 >=2.6.11,<2.7.0a0
-  - python_abi 3.14.* *_cp314
-  license: GPL-2.0-only
-  run_exports:
-    weak:
-    - pythia8 >=8.318,<8.400.0a0
-  size: 29886228
-  timestamp: 1793214109787
 - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314hac8cc23_0.conda
   sha256: d531c4eefd249ac63545d299abd796976afd0e27a91afee4080730666b3cd6a7
   md5: c611099e84dbbffe6e214966db8e6284
@@ -14798,22 +14823,22 @@ packages:
     - root_base >=6.42.0,<6.42.1.0a0
   size: 322475211
   timestamp: 1795720816721
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.6.0-h536c456_1.conda
-  sha256: 9fe2ba8fd44365334e57059e034a003f7e994765840c03ca72dc449aac22002a
-  md5: 1cee0f72e9c97cc2b9af7dee0e43bb6a
+- conda: https://prefix.dev/ship-experiment/stable/linux-64/shipdatamodel-0.7.0-h536c456_0.conda
+  sha256: 8ebcde5156b1912393cab5ecf788ba5a54d6b80fef9961efe466f9c2ee125246
+  md5: d59a550522184a61b67c0c09fc8b0c86
   depends:
   - libstdcxx >=15
   - libgcc >=15
   - __glibc >=2.17,<3.0.a0
   - root_base >=6.42.0,<6.42.1.0a0
-  - root_cxx_standard ==23
   - mp-units >=2.5.0,<2.6.0a0
+  - root_cxx_standard ==23
   license: LGPL-3.0-or-later
   run_exports:
     weak:
-    - shipdatamodel >=0.6.0,<0.7.0a0
-  size: 102587
-  timestamp: 1795770839409
+    - shipdatamodel >=0.7.0,<0.8.0a0
+  size: 244259
+  timestamp: 1797538924581
 - conda: https://prefix.dev/ship-experiment/stable/linux-64/shipgeometry-0.3.0-h1c7f545_1.conda
   sha256: e5083ed87e354730d84aeb95c2587dd07a5499349396e44f5d96688054be8298
   md5: fb2b7a81873d62ae3cf31172a4b2715d
@@ -14859,72 +14884,72 @@ packages:
     - shipgeometryservice >=0.6.0,<0.7.0a0
   size: 62170
   timestamp: 1795622685368
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-hc2fd952_1.conda
-  sha256: 3eef6483ece3d22f78c471df50daf616105c44edc03637d691f394e56b7fd227
-  md5: 42549c6ff2163d399027bd30e66306fd
+- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
+  sha256: 173f88e8b65039f08ffae8be11afe50276255299d2696f6b747beb96301bef2d
+  md5: c66040cf38080adf77117e24d4651ccc
   depends:
-  - field-service-core ==0.6.0 h300e7cd_1
+  - field-service-core ==0.6.0 h1e6e18b_5
   - acts-core
   - libboost-devel
   - eigen
   - libstdcxx >=15
   - libgcc >=15
-  - shipdatamodel >=0.6.0,<0.7.0a0
+  - shipdatamodel >=0.7.0,<0.8.0a0
   license: LGPL-3.0-or-later
   run_exports:
     weak:
     - field-service-acts >=0.6.0,<0.7.0a0
-  size: 61120
-  timestamp: 1795770841965
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h300e7cd_1.conda
-  sha256: 695145f17e777bb92abdeb15055fa9cf43b39afa86750e6bbf25a5bf5690e96f
-  md5: 7358fb1e11cedfe902a4716547729e83
+  size: 60600
+  timestamp: 1797543274994
+- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
+  sha256: dd93564d53b36cdfaf49df495ea6a7cc599f2565e4039f69c0d8875dcedc48d0
+  md5: d48f3748994d4a7ad838c72170e132ba
   depends:
   - mp-units
   - mdspan
   - shipdatamodel >=0.6.0
   - libstdcxx >=15
   - libgcc >=15
-  - shipdatamodel >=0.6.0,<0.7.0a0
+  - shipdatamodel >=0.7.0,<0.8.0a0
   - mp-units >=2.5.0,<2.6.0a0
   license: LGPL-3.0-or-later
   run_exports:
     weak:
     - field-service-core >=0.6.0,<0.7.0a0
-  size: 127758
-  timestamp: 1795770841965
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-hc2fd952_1.conda
-  sha256: c6aa7b3bd660602d62c17ea4a050f839c482d27e1e4ca14c9617c4311f5b0882
-  md5: 3d8372c2611df2d51caa97c001358e1c
+  size: 127180
+  timestamp: 1797543274994
+- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
+  sha256: 1422bffc640ea5c2d52326cdadf78172aec960f47638b5fb8740528750300e6b
+  md5: 21661363485d75e11b4d9ecc98d52e6b
   depends:
-  - field-service-core ==0.6.0 h300e7cd_1
+  - field-service-core ==0.6.0 h1e6e18b_5
   - libstdcxx >=16.2
   - libstdcxx >=15
   - libgcc >=15
-  - shipdatamodel >=0.6.0,<0.7.0a0
+  - shipdatamodel >=0.7.0,<0.8.0a0
+  - root_cxx_standard ==23
   - root_base >=6.42.0,<6.42.1.0a0
   - mp-units >=2.5.0,<2.6.0a0
-  - root_cxx_standard ==23
   license: LGPL-3.0-or-later
   run_exports:
     weak:
     - field-service-mapio >=0.6.0,<0.7.0a0
-  size: 241906
-  timestamp: 1795770841965
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h707e68a_1.conda
-  sha256: b5f2121c3723cee8f6cf4684b84ed77891e2a601c84b6187eb81e4868c964298
-  md5: aabaa0bcd210dacbdede45cbc4c56f00
+  size: 241410
+  timestamp: 1797543274994
+- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
+  sha256: 1fb23b449e2ccee9d169d12995941e3a4bbb344e1fb02ef79824a76fb1da04e6
+  md5: 8a67d39cd4f7a43b76b1af74f9d3a5f9
   depends:
-  - field-service-mapio ==0.6.0 hc2fd952_1
+  - field-service-mapio ==0.6.0 h694fe31_5
   - libstdcxx >=15
   - libgcc >=15
-  - shipdatamodel >=0.6.0,<0.7.0a0
-  - root_base >=6.42.0,<6.42.1.0a0
+  - shipdatamodel >=0.7.0,<0.8.0a0
   - root_cxx_standard ==23
+  - root_base >=6.42.0,<6.42.1.0a0
   license: LGPL-3.0-or-later
   run_exports: {}
-  size: 222934
-  timestamp: 1795770841965
+  size: 222477
+  timestamp: 1797543274994
 - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
   sha256: 6a57eacd4aca45796205bfa07770643d2c695a03a9e79f4f64af64f199546b55
   md5: e8b2b45ce8bc22184a624efabfd0f5c8
@@ -14968,27 +14993,6 @@ packages:
     - phlex >=0.4.3,<0.5.0a0
   size: 1063622
   timestamp: 1795770841989
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/pythia8-8.318-py314h1e09381_0.conda
-  sha256: 773a753b3f3609b045caae949c96e9d9a4824fc2acb6e08546ce713559e7bc7f
-  md5: 6bc72cd2fa36c701554b8febfe66da07
-  depends:
-  - python
-  - fastjet-cxx-devel
-  - hepmc3 >=3.3.0,<3.4.0a0
-  - zlib
-  - libgcc >=15
-  - libstdcxx >=15
-  - hepmc2 >=2.6.11,<2.7.0a0
-  - lhapdf >=6.5.6,<6.6.0a0
-  - python_abi 3.14.* *_cp314
-  - fastjet-cxx >=3.5.3,<3.6.0a0
-  - libzlib >=1.3.2,<2.0a0
-  license: GPL-2.0-only
-  run_exports:
-    weak:
-    - pythia8 >=8.318,<8.400.0a0
-  size: 28682618
-  timestamp: 1793214109825
 - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hfb46a74_0.conda
   sha256: 31f3cb4afdc8e65ab04004d65d5af998c755adc351fc85d3a3d55ff71cd8da77
   md5: 48aeb86df3996106ddb74f2e2dcdb752
@@ -15095,21 +15099,21 @@ packages:
     - root_base >=6.42.0,<6.42.1.0a0
   size: 261327723
   timestamp: 1795721995661
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.6.0-h1fb7882_1.conda
-  sha256: aa6b9d12e15d664654d615bcc45fde4ccf66f3a26a03d6f947c22692f809e523
-  md5: 3a238a2459f037de4adfcb63f117eb05
+- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipdatamodel-0.7.0-h1fb7882_0.conda
+  sha256: 3482978af9f4c2523aa6957e9648f07e9e3ec9ff08a91f8a2fec16ba81af3b43
+  md5: 5809a738919961183f9f811744bdc0ba
   depends:
   - libstdcxx >=15
   - libgcc >=15
-  - root_base >=6.42.0,<6.42.1.0a0
   - mp-units >=2.5.0,<2.6.0a0
   - root_cxx_standard ==23
+  - root_base >=6.42.0,<6.42.1.0a0
   license: LGPL-3.0-or-later
   run_exports:
     weak:
-    - shipdatamodel >=0.6.0,<0.7.0a0
-  size: 100664
-  timestamp: 1795770842016
+    - shipdatamodel >=0.7.0,<0.8.0a0
+  size: 243113
+  timestamp: 1797538920419
 - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/shipgeometry-0.3.0-h300e7cd_1.conda
   sha256: 09653f0ab09f94c7f7d1fa25bad1cb7122fded40076bd74a68f9816b45b86164
   md5: 3f31fcc9f1b87384bd802f81aa3b6503

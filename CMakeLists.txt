@@ -34,7 +34,7 @@ endif()
 # Dependencies
 find_package(SHiPGeometry CONFIG REQUIRED)
 find_package(SHiPGeometryService 0.6 CONFIG REQUIRED)
-find_package(SHiPDataModel 0.6 REQUIRED)
+find_package(SHiPDataModel 0.7 REQUIRED)
 find_package(SHiPFieldService 0.6 REQUIRED COMPONENTS MapIO ActsAdapter)
 find_package(Acts 48 CONFIG REQUIRED)
 
@@ -264,10 +264,7 @@ target_include_directories(
     test_ckf_selector
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-target_link_libraries(
-    test_ckf_selector
-    PRIVATE SHiP::DataModel Acts::Core
-)
+target_link_libraries(test_ckf_selector PRIVATE SHiP::DataModel Acts::Core)
 add_test(NAME ckf_selector COMMAND test_ckf_selector)
 
 # Install
