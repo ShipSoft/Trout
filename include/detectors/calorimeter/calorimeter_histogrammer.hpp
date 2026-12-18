@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 // calorimeter_histogrammer.hpp — calorimeter validation histograms. A
-// placeholder for the calorimeter experts to fill in: so far only the per-event
+// placeholder for the calorimeter experts to fill in: so far only the per-window
 // hit multiplicity, which comes from the shared MultiplicityHistogrammer. Book
 // calorimeter-specific histograms in the constructor and fill them in
 // observe(); once there are enough of them, drop the base class and keep only
@@ -25,7 +25,7 @@ class CalorimeterHistogrammer : public MultiplicityHistogrammer<SHiP::CaloHit> {
    public:
     explicit CalorimeterHistogrammer(std::shared_ptr<HistoFileService> file_service)
         : MultiplicityHistogrammer{std::move(file_service), "h_calorimeter_multiplicity",
-                                   "Calorimeter hits per event;N;Events"} {}
+                                   "Calorimeter hits per window;N;Windows"} {}
 
     // Deliberately not inherited: phlex deduces the bound object type and the
     // member pointer's class in one go (see delegate() in

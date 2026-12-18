@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-// multiplicity_histogrammer.hpp — per-event hit-multiplicity validation
+// multiplicity_histogrammer.hpp — per-window hit-multiplicity validation
 // histogram. Not instantiated directly: it is the base the per-subdetector
 // histogrammers derive from while their monitoring is (so far) just a
 // multiplicity count, so each detector keeps a named class and header of its

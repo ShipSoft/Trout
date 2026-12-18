@@ -4,7 +4,7 @@
 
 // timing_detector_histogrammer.hpp — timing detector validation histograms. A
 // placeholder for the timing detector experts to fill in: so far only the
-// per-event hit multiplicity, which comes from the shared
+// per-window hit multiplicity, which comes from the shared
 // MultiplicityHistogrammer. Book timing-specific histograms in the constructor
 // and fill them in observe(); once there are enough of them, drop the base
 // class and keep only this file (see SpectrometerHistogrammer for how that ends
@@ -26,7 +26,7 @@ class TimingDetectorHistogrammer : public MultiplicityHistogrammer<SHiP::TimeDet
    public:
     explicit TimingDetectorHistogrammer(std::shared_ptr<HistoFileService> file_service)
         : MultiplicityHistogrammer{std::move(file_service), "h_timing_detector_multiplicity",
-                                   "Timing detector hits per event;N;Events"} {}
+                                   "Timing detector hits per window;N;Windows"} {}
 
     // Deliberately not inherited: phlex deduces the bound object type and the
     // member pointer's class in one go (see delegate() in

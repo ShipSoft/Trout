@@ -9,9 +9,26 @@ Checks that the digitised-output file contains all per-detector RNTuples and
 that the validation file contains all histograms, each with entries.
 
 Given the input file as well, also checks that the spectrometer tracking
-found every generated track: make_test_input writes each track's four
-straw-tube hits consecutively, one per station, and each must come back as
-one output track built from exactly those four hits.
+found every generated track and nothing else: make_test_input writes each
+track's four straw-tube hits consecutively, one per station, and each must
+come back as exactly one output track built from exactly those four hits, even
+though time windows overlap. It also checks that the overlapping windows write every simulated
+hit and particle out exactly once.
+
+Given another output as well, also checks that every RNTuple, tracks
+included, holds exactly the same entries in both: streamed and indexed reading
+must agree.
+
+Tracks are identified by their hits' positions and measured times. With
+--expect-noise-failure, the input has an out-of-time noise hit (track_id -1)
+next to each track's station-3 hit, which tracking can't reject yet (see
+scripts/smoke.sh). A track that took its noise hit in place of its own is
+then expected and only reported, and so are tracks matching no generated
+track: ghosts combining hits of neighbouring tracks, which resolve_tracks
+keeps once a real track has swapped a hit for its noise hit (issue #83).
+Tracks missing for any other reason are still errors. Neither swaps nor
+ghosts is an error too, so the flag is removed once tracking handles the
+noise. Duplicates are always errors.
 """
 
 import collections
@@ -84,46 +101,210 @@ def check_histograms(path):
 HITS_PER_TRACK = 4  # one straw-tube hit per tracking station
 
 
-def hit_key(xs, ys):
-    """Order-independent key for a track's hits, robust to float noise."""
-    return tuple(sorted(zip(np.round(xs, 3), np.round(ys, 3))))
+def hit_key(xs, ys, ts):
+    """Order-independent key for a track's hits, robust to float noise.
+
+    Measured time is part of it, so two hits at the same place but different
+    times (a track's own hit and an out-of-time noise hit) are told apart.
+    """
+    return tuple(sorted(zip(np.round(xs, 3), np.round(ys, 3), np.round(ts, 3))))
 
 
-def check_truth(output_path, input_path):
-    hits = ROOT.RDataFrame("straw_tubes_hits", input_path).AsNumpy(["hit.rec_hit.position"])
+OUTPUT_COLUMNS = ["hit.input_measurements_x", "hit.input_measurements_y",
+                  "hit.input_measurements_t"]
+
+
+def found_tracks(output_path):
+    """The output's tracks, each as the key of the hits it was built from."""
+    tracks = ROOT.RDataFrame("spectrometer_tracks", output_path).AsNumpy(OUTPUT_COLUMNS)
+    return collections.Counter(hit_key(*(np.asarray(c) for c in columns))
+                               for columns in zip(*(tracks[c] for c in OUTPUT_COLUMNS)))
+
+
+def generated_tracks(input_path):
+    """The input's tracks as (key, noise variant key or None), or an error.
+
+    make_test_input writes each track's four straw-tube hits consecutively,
+    one per station, and its noise hit (track id -1), if any, right after
+    them. The noise variant is the track with its hit at the noise hit's
+    station replaced by the noise hit: what tracking returns when it takes
+    the noise hit in place of the track's own.
+    """
+    hits = ROOT.RDataFrame("straw_tubes_hits", input_path).AsNumpy(
+        ["hit.rec_hit.position", "hit.rec_hit.time", "hit.rec_hit.track_id"])
     positions = np.array([np.asarray(p) for p in hits["hit.rec_hit.position"]])
-    if len(positions) == 0 or len(positions) % HITS_PER_TRACK:
-        return [f"{input_path}: expected a multiple of {HITS_PER_TRACK} straw-tube hits, "
-                f"found {len(positions)}"]
-    generated = collections.Counter(hit_key(t[:, 0], t[:, 1])
-                                    for t in positions.reshape(-1, HITS_PER_TRACK, 3))
+    times = np.asarray(hits["hit.rec_hit.time"])
+    track_ids = np.asarray(hits["hit.rec_hit.track_id"])
 
-    tracks = ROOT.RDataFrame("spectrometer_tracks", output_path).AsNumpy(
-        ["hit.input_measurements_x", "hit.input_measurements_y"])
-    found = collections.Counter(hit_key(np.asarray(xs), np.asarray(ys))
-                                for xs, ys in zip(tracks["hit.input_measurements_x"],
-                                                  tracks["hit.input_measurements_y"]))
+    def key(indices):
+        return hit_key(positions[indices, 0], positions[indices, 1], times[indices])
+
+    tracks = []  # (hit indices, noise hit index or None)
+    pending = []
+    for i, track_id in enumerate(track_ids):
+        if track_id >= 0:
+            pending.append(i)
+            if len(pending) == HITS_PER_TRACK:
+                tracks.append((pending, None))
+                pending = []
+        elif pending or not tracks or tracks[-1][1] is not None:
+            return None, f"{input_path}: noise hit {i} doesn't follow a complete track"
+        else:
+            tracks[-1] = (tracks[-1][0], i)
+    if pending or not tracks:
+        return None, (f"{input_path}: expected a multiple of {HITS_PER_TRACK} on-track "
+                      f"straw-tube hits, found {np.count_nonzero(track_ids >= 0)}")
+
+    result = []
+    for indices, noise in tracks:
+        variant = None
+        if noise is not None:
+            at_station = [i for i in indices if positions[i, 2] == positions[noise, 2]]
+            if len(at_station) != 1:
+                return None, f"{input_path}: noise hit {noise} is at no station of its track"
+            variant = key([noise if i == at_station[0] else i for i in indices])
+        result.append((key(indices), variant))
+    return result, None
+
+
+def check_truth(output_path, input_path, expect_noise_failure=False):
+    tracks, error = generated_tracks(input_path)
+    if error:
+        return [error]
+    generated = collections.Counter(genuine for genuine, _ in tracks)
+    found = found_tracks(output_path)
 
     # Counter subtraction keeps only positive counts, so each generated track
     # needs its own output track, even if another track has the same hits.
+    # Copies are counted apart from matching: a key that matches no generated
+    # track is one unmatched track, and any copy of it beyond the first is a
+    # duplicate, like an extra copy of a generated track.
     n_generated = sum(generated.values())
-    missing = sum((generated - found).values())
-    print(f"spectrometer tracking: found {n_generated - missing} of {n_generated} "
-          f"generated tracks ({sum((found - generated).values())} other hit combinations)")
-    if missing:
-        return [f"{output_path}: {missing} of {n_generated} generated tracks "
-                "were not reconstructed"]
-    return []
+    surplus = found - generated
+    duplicated = sum(n if key in generated else n - 1 for key, n in surplus.items())
+    unmatched = {key for key in surplus if key not in generated}
+    missing = generated - found
+
+    # A noise substitution: a generated track missing, and its noise variant
+    # found in its place. Only these are what the noise input is expected to
+    # cause; any other missing or unmatched track is an error regardless.
+    substituted = 0
+    for genuine, variant in tracks:
+        if variant in unmatched and missing[genuine] > 0:
+            unmatched.discard(variant)
+            missing[genuine] -= 1
+            substituted += 1
+    n_missing = sum(n for n in missing.values() if n > 0)
+    n_noise = sum(1 for _, variant in tracks if variant is not None)
+    print(f"spectrometer tracking: found {n_generated - n_missing - substituted} of "
+          f"{n_generated} generated tracks ({substituted} took their noise hit, "
+          f"{n_missing} missing otherwise, {len(unmatched)} other hit combinations, "
+          f"{duplicated} duplicates, {n_noise} noise hits in the input)")
+    errors = []
+    if duplicated:
+        errors.append(f"{output_path}: {duplicated} extra copies of tracks")
+    if n_missing:
+        errors.append(f"{output_path}: {n_missing} of {n_generated} generated tracks "
+                      "were not reconstructed, not even with a noise hit")
+    # Expected with the noise input until tracking handles it (issue #83).
+    noise_errors = []
+    if substituted:
+        noise_errors.append(f"{output_path}: {substituted} of {n_generated} tracks took the "
+                            "out-of-time noise hit in place of their own")
+    if unmatched:
+        noise_errors.append(f"{output_path}: {len(unmatched)} tracks match no generated "
+                            "track nor one with its noise hit")
+    if not expect_noise_failure:
+        return errors + noise_errors
+    for error in noise_errors:
+        print(f"expected failure: {error}")
+    if not noise_errors:
+        errors.append(f"{output_path}: tracking now rejects the noise hits; drop "
+                      "--expect-noise-failure from scripts/smoke.sh")
+    return errors
+
+
+def entries(path, name):
+    """RNTuple `name`'s column names and its entries, as a multiset.
+
+    Each entry is the tuple of all its fields (arrays as tuples), so two
+    collections compare equal only if they hold the same objects the same
+    number of times. NaN is replaced by a marker, since NaN != NaN would make
+    identical entries differ.
+    """
+    df = ROOT.RDataFrame(name, path)
+    names = [str(c) for c in df.GetColumnNames()]
+    # Leaf fields only: a field with sub-fields (e.g. the whole "hit" object,
+    # which some ROOT versions list too) is fully covered by them.
+    columns = sorted(c for c in names if not any(o.startswith(c + ".") for o in names))
+    data = df.AsNumpy(columns)
+
+    def value(v):
+        if isinstance(v, (float, np.floating)):
+            return "nan" if np.isnan(v) else float(v)
+        if isinstance(v, np.generic):
+            return v.item()
+        if isinstance(v, (int, bool, str)):
+            return v
+        return tuple(value(x) for x in v)
+
+    n = len(data[columns[0]]) if columns else 0
+    return columns, collections.Counter(tuple(value(data[c][i]) for c in columns)
+                                        for i in range(n))
+
+
+def compare_entries(name, path, reference_path, what):
+    """Errors if RNTuple `name` doesn't hold the same entries in both files."""
+    columns, found = entries(path, name)
+    reference_columns, reference = entries(reference_path, name)
+    if columns != reference_columns:
+        return [f"{path}: '{name}' has fields {columns}, {reference_columns} in {what}"]
+    if found == reference:
+        return []
+    absent = sum((reference - found).values())
+    extra = sum((found - reference).values())
+    return [f"{path}: '{name}' differs from {what}: {absent} of its {sum(reference.values())} "
+            f"entries absent, {extra} entries not in it"]
+
+
+def check_written_once(output_path, input_path):
+    """Windows overlap, but each hit is owned by one, so comes out exactly once.
+
+    Compares every field of every entry, with multiplicities, so a dropped
+    object can't be hidden by a duplicated one.
+    """
+    errors = []
+    for name in ("sim_hits", "sim_particles"):
+        errors += compare_entries(name, output_path, input_path, "the input")
+    return errors
+
+
+def check_same_output(output_path, other_path):
+    """Streamed and indexed reading must give the same reconstruction.
+
+    Every RNTuple, tracks included, must hold exactly the same entries: both
+    modes give each window the same hits in the same order, and tracks are
+    ranked deterministically, so the outputs differ only in write order.
+    """
+    errors = []
+    for name in NTUPLES:
+        errors += compare_entries(name, output_path, other_path, other_path)
+    return errors
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4):
-        print(f"usage: {sys.argv[0]} <smoke_results.root> <reco_validation.root> [input.root]",
-              file=sys.stderr)
+    expect_noise_failure = "--expect-noise-failure" in sys.argv[1:]
+    args = [arg for arg in sys.argv[1:] if arg != "--expect-noise-failure"]
+    if len(args) not in (2, 3, 4) or (expect_noise_failure and len(args) < 3):
+        print(f"usage: {sys.argv[0]} [--expect-noise-failure] <smoke_results.root> "
+              "<reco_validation.root> [input.root [other_results.root]]", file=sys.stderr)
         sys.exit(2)
-    errors = check_ntuples(sys.argv[1]) + check_histograms(sys.argv[2])
-    if len(sys.argv) == 4:
-        errors += check_truth(sys.argv[1], sys.argv[3])
+    errors = check_ntuples(args[0]) + check_histograms(args[1])
+    if len(args) >= 3:
+        errors += check_truth(args[0], args[2], expect_noise_failure)
+        errors += check_written_once(args[0], args[2])
+    if len(args) == 4:
+        errors += check_same_output(args[0], args[3])
     for error in errors:
         print(error, file=sys.stderr)
     sys.stdout.flush()

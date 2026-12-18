@@ -48,7 +48,7 @@ class SpectrometerHistogrammer {
     ~SpectrometerHistogrammer() {
         fill_contexts_.clear();
         file_service_->put("h_spectrometer_track_multiplicity",
-                           "Spectrometer tracks per event;N;Events", *h_multiplicity_);
+                           "Spectrometer tracks per window;N;Windows", *h_multiplicity_);
         file_service_->put("h_ref_x", "Spectrometer track reference x position;x [mm];Entries",
                            *h_ref_x_);
         file_service_->put("h_ref_y", "Spectrometer track reference y position;y [mm];Entries",
