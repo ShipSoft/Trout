@@ -27,18 +27,53 @@ cat >smoke_placements.json <<'EOF'
 }
 EOF
 
-"./${TROUT_BUILD_DIR:-build}/make_test_input" smoke_input.root 10
+# Ten events 1 us apart, spanning several of the default 2 us time windows.
+"./${TROUT_BUILD_DIR:-build}/make_test_input" smoke_input.root 10 1000
+# The same, with a noise hit along each track, 200 ns late: more than the
+# 100 ns spread of an event's tracks, so it is out of time for all of them.
+# Expected to fail the truth check for now: the CKF accepts hits within
+# +-2 us of the predicted time (io/StrawTiming.hpp) and picks the nearest in
+# space, so the noise hit usually replaces the track's own. Seeding pairs hits
+# by time alone, and a ghost made of hits of neighbouring tracks then shares
+# too few hits with the real track to be dropped. Fixing this needs realistic
+# seeding, a proper straw geometry and straw timing (issue #83).
+"./${TROUT_BUILD_DIR:-build}/make_test_input" smoke_noise_input.root 10 1000 200
 
 # Remove outputs from previous runs so stale files cannot pass the checks.
 rm -f smoke_reco_output.root smoke_reco_validation.root
+rm -f smoke_indexed_output.root smoke_indexed_validation.root
+rm -f smoke_noise_output.root smoke_noise_validation.root
 
-phlex -c workflows/smoke.jsonnet
+# Runs a workflow and checks that the reader read the straw-tube hits as
+# expected ("streamed" or "indexed"), so that comparing the two runs below
+# can't end up comparing one mode with itself.
+run_workflow() {
+    local log
+    log=$(mktemp)
+    phlex -c "$1" 2>&1 | tee "$log"
+    if ! grep -q "straw_tubes_hits is up to .* so it is $2" "$log"; then
+        echo "$1: straw_tubes_hits were not $2" >&2
+        rm -f "$log"
+        exit 1
+    fi
+    rm -f "$log"
+}
 
-for f in smoke_reco_output.root smoke_reco_validation.root; do
+run_workflow workflows/smoke.jsonnet streamed
+run_workflow workflows/smoke_indexed.jsonnet indexed
+run_workflow workflows/smoke_noise.jsonnet streamed
+
+for f in smoke_reco_output.root smoke_reco_validation.root \
+    smoke_indexed_output.root smoke_indexed_validation.root \
+    smoke_noise_output.root smoke_noise_validation.root; do
     if ! [ -s "$f" ]; then
         echo "missing output: $f" >&2
         exit 1
     fi
 done
 python scripts/validate_smoke.py smoke_reco_output.root smoke_reco_validation.root smoke_input.root
+python scripts/validate_smoke.py smoke_indexed_output.root smoke_indexed_validation.root \
+    smoke_input.root smoke_reco_output.root
+python scripts/validate_smoke.py --expect-noise-failure smoke_noise_output.root \
+    smoke_noise_validation.root smoke_noise_input.root
 echo "Smoke test OK"

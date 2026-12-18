@@ -24,4 +24,13 @@ Acts::SquareMatrix2 hitCovariance(HitUncertaintyContext const& /*context*/) {
     return cov;
 }
 
+double hitTimeVariance(HitUncertaintyContext const& /*context*/) {
+    // Placeholder, uncalibrated: sigma = 1 us. shannon doesn't smear straw
+    // hit times yet (they're Geant4 times plus the spill offset), so there's
+    // no detector resolution to take this from; it's kept loose, well inside
+    // the 2000 ns hit time selection, until the digitisation models it.
+    double const sigma = 1000.0 * Acts::UnitConstants::ns;
+    return sigma * sigma;
+}
+
 }  // namespace SHiP::trout

@@ -4,7 +4,7 @@
 
 // surround_tagger_histogrammer.hpp — Surround Background Tagger validation
 // histograms. A placeholder for the SBT experts to fill in: so far only the
-// per-event hit multiplicity, which comes from the shared
+// per-window hit multiplicity, which comes from the shared
 // MultiplicityHistogrammer. Book SBT-specific histograms in the constructor and
 // fill them in observe(); once there are enough of them, drop the base class
 // and keep only this file (see SpectrometerHistogrammer for how that ends up
@@ -26,7 +26,7 @@ class SurroundTaggerHistogrammer : public MultiplicityHistogrammer<SHiP::SBTHit>
    public:
     explicit SurroundTaggerHistogrammer(std::shared_ptr<HistoFileService> file_service)
         : MultiplicityHistogrammer{std::move(file_service), "h_surround_tagger_multiplicity",
-                                   "Surround tagger hits per event;N;Events"} {}
+                                   "Surround tagger hits per window;N;Windows"} {}
 
     // Deliberately not inherited: phlex deduces the bound object type and the
     // member pointer's class in one go (see delegate() in

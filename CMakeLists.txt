@@ -50,11 +50,30 @@ find_package(
 
 find_package(SHiPRandom 0.4 REQUIRED)
 
-# Digitised (flat, record-per-hit) file reader plugin
-add_library(read_digitised_hits MODULE src/io/read_digitised_hits.cpp)
+# Digitised (flat, record-per-hit) file reader plugin: a phlex source that
+# provides the hits a time window at a time, and the driver that emits one
+# "window" data cell per window of that source.
+add_library(
+    read_digitised_hits
+    MODULE
+    src/io/read_digitised_hits.cpp
+    include/io/DigitisedTimeScan.hpp
+    include/io/StrawTiming.hpp
+    include/io/TimeWindow.hpp
+)
+target_include_directories(
+    read_digitised_hits
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
 target_link_libraries(
     read_digitised_hits
-    PRIVATE phlex::module SHiP::DataModel ROOT::RIO ROOT::ROOTNTuple
+    PRIVATE
+        phlex::module
+        SHiP::DataModel
+        ROOT::Core
+        ROOT::RIO
+        ROOT::ROOTNTuple
+        spdlog::spdlog
 )
 
 # ACTS tracking-geometry provider plugin (builds Acts::TrackingGeometry for
@@ -109,8 +128,13 @@ add_library(
     include/detectors/spectrometer/generate_seeds.hpp
     src/detectors/spectrometer/fit_seed.cpp
     include/detectors/spectrometer/fit_seed.hpp
+    src/detectors/spectrometer/resolve_tracks.cpp
+    include/detectors/spectrometer/resolve_tracks.hpp
+    include/detectors/spectrometer/TrackCandidate.hpp
+    include/io/StrawTiming.hpp
+    include/io/TimeWindow.hpp
     include/PhlexModuleProxy.hpp
-    include/detectors/spectrometer/SpillContext.hpp
+    include/detectors/spectrometer/WindowContext.hpp
     include/detectors/spectrometer/SpectrometerCkf.hpp
     include/detectors/spectrometer/SpectrometerMeasurements.hpp
     include/IndexSourceLink.hpp
@@ -200,6 +224,64 @@ target_link_libraries(
     make_test_input
     PRIVATE SHiP::DataModel ROOT::RIO ROOT::ROOTNTuple TBB::tbb SHiP::Random
 )
+
+# Unit tests (ctest; build-only, not installed). resolve_tracks.cpp is
+# compiled straight in, so its pure functions are tested without phlex
+# running; the libraries are spectrometer_tracking's, for its headers.
+enable_testing()
+add_executable(
+    test_resolve_tracks
+    tests/test_resolve_tracks.cpp
+    src/detectors/spectrometer/resolve_tracks.cpp
+)
+target_include_directories(
+    test_resolve_tracks
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+target_link_libraries(
+    test_resolve_tracks
+    PRIVATE
+        phlex::module
+        SHiP::DataModel
+        Acts::Core
+        SHiP::GeometryService
+        spdlog::spdlog
+)
+add_test(NAME resolve_tracks COMMAND test_resolve_tracks)
+
+# The straw-tube time constants: header-only, so no libraries.
+add_executable(test_straw_timing tests/test_straw_timing.cpp)
+target_include_directories(
+    test_straw_timing
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+add_test(NAME straw_timing COMMAND test_straw_timing)
+
+# The CKF measurement selector (NearestInTimeGate): header-only, tested with
+# a fake track state, so only the headers' libraries are needed.
+add_executable(test_ckf_selector tests/test_ckf_selector.cpp)
+target_include_directories(
+    test_ckf_selector
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+target_link_libraries(test_ckf_selector PRIVATE SHiP::DataModel Acts::Core)
+add_test(NAME ckf_selector COMMAND test_ckf_selector)
+
+# TimeWindowing's input checks: header-only, so no libraries.
+add_executable(test_time_windowing tests/test_time_windowing.cpp)
+target_include_directories(
+    test_time_windowing
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+add_test(NAME time_windowing COMMAND test_time_windowing)
+
+# The lag arithmetic the input scan and streamed reading share: header-only.
+add_executable(test_time_lag tests/test_time_lag.cpp)
+target_include_directories(
+    test_time_lag
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+add_test(NAME time_lag COMMAND test_time_lag)
 
 # Install
 include(GNUInstallDirs)
