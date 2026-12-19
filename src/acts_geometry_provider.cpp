@@ -208,25 +208,26 @@ std::shared_ptr<Acts::TrackingGeometry> build_tracking_geometry(G4VPhysicalVolum
     return root->construct(blueprintOptions, gctx);
 }
 
-// A bare or relative filename that does not exist resolves under
+// A db_file that does not exist is looked up by its filename under
 // $SHIPGEOMETRY_ROOT/share/geometry, the same convention as aegir's
-// geometry_geomodel_provider.
+// geometry_geomodel_provider, and only there: without SHIPGEOMETRY_ROOT it
+// is an error, never a same-named file in the working directory.
 std::string resolve_db_file(std::string const& db_file) {
     if (std::filesystem::exists(db_file)) {
         return db_file;
     }
-    auto resolved = std::filesystem::path(db_file).filename();
     // Read once, while phlex creates its resources and before any module
     // runs; nothing in the job calls setenv.
     // NOLINTNEXTLINE(concurrency-mt-unsafe)
     if (auto const* root = std::getenv("SHIPGEOMETRY_ROOT")) {
-        resolved = std::filesystem::path(root) / "share" / "geometry" / resolved;
+        auto const installed = std::filesystem::path(root) / "share" / "geometry" /
+                               std::filesystem::path(db_file).filename();
+        if (std::filesystem::exists(installed)) {
+            return installed.string();
+        }
     }
-    if (!std::filesystem::exists(resolved)) {
-        throw std::runtime_error("acts_geometry_provider: cannot locate geometry DB '" + db_file +
-                                 "'; set SHIPGEOMETRY_ROOT or provide an absolute path");
-    }
-    return resolved.string();
+    throw std::runtime_error("acts_geometry_provider: cannot locate geometry DB '" + db_file +
+                             "'; set SHIPGEOMETRY_ROOT or provide an existing path");
 }
 
 }  // namespace
