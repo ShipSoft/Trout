@@ -85,7 +85,7 @@ cmake -S . -B build -G Ninja \
 
 build = { cmd = "cmake --build build --parallel", depends-on = ["configure"] }
 install = { cmd = "cmake --install build", depends-on = ["build"] }
-test = { cmd = "ctest --test-dir build --output-on-failure", depends-on = ["build"] }
+test = { cmd = "ctest --test-dir build --output-on-failure --no-tests=error", depends-on = ["build"] }
 smoke = { cmd = "scripts/smoke.sh", depends-on = ["build"] }
 clean = "rm -rf build build-coverage coverage"
 
