@@ -19,13 +19,13 @@ jobs:
   build:
     uses: ShipSoft/.github/.github/workflows/pixi-cmake-build.yml@main
     with:
-      tasks: '["configure", "build", "install", "smoke"]'
+      tasks: '["configure", "build", "install", "test", "smoke"]'
 
   build-linux-aarch64:
     uses: ShipSoft/.github/.github/workflows/pixi-cmake-build.yml@main
     with:
       runs-on: ubuntu-24.04-arm
-      tasks: '["configure", "build", "install", "smoke"]'
+      tasks: '["configure", "build", "install", "test", "smoke"]'
 
   all-checks:
     name: All checks passed
