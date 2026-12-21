@@ -61,6 +61,14 @@ run_workflow() {
         rm -f "$log"
         exit 1
     fi
+    # The tracking reports its totals from nodes that run once the job is over.
+    for summary in "straw-tube hits became measurements" "CKF candidates:"; do
+        if ! grep -q "spectrometer_tracking: .*$summary" "$log"; then
+            echo "$1: the tracking did not report '$summary'" >&2
+            rm -f "$log"
+            exit 1
+        fi
+    done
     rm -f "$log"
 }
 
