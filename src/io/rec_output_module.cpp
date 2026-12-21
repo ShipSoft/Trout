@@ -18,6 +18,7 @@
 #include "detectors/surround_tagger/surround_tagger_histogrammer.hpp"
 #include "detectors/timing_detector/timing_detector_histogrammer.hpp"
 #include "detectors/upstream_tagger/upstream_tagger_histogrammer.hpp"
+#include "geometry_db_path.hpp"
 #include "io/provenance_on_close.hpp"
 #include "io/typed_rntuple_writer.hpp"
 #include "phlex/core/product_selector.hpp"
@@ -300,10 +301,17 @@ void register_rec_output(ModuleProxy const& m, phlex::configuration const& confi
         .run_info = config.get<std::string>("run_info", std::string{}),
         .input_files = config.get<std::vector<std::string>>("input_files", {}),
         .pot = config.get_if_present<double>("pot"),
+        .max_windows = config.get_if_present<std::uint64_t>("max_windows"),
         .external_files = config.get<std::map<std::string, std::string>>("external_files", {}),
     };
     if (provenance.pot && !(*provenance.pot > 0.0)) {
         throw std::runtime_error("rec_output_module: pot must be positive");
+    }
+    // Record the database the geometry provider loads, which need not be at the
+    // configured path.
+    if (auto const geometry = provenance.external_files.find("geometry");
+        geometry != provenance.external_files.end()) {
+        geometry->second = resolve_geometry_db(geometry->second);
     }
 
     auto writer = m.make<RecOutputWriter>(rntuple_file, isSim, simParticles, std::move(provenance));

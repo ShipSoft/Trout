@@ -32,6 +32,10 @@ noise. Duplicates are always errors.
 
 Also checks that the provenance records the job and copies the input's
 record as its ancestor.
+
+With --limited <results.root> <input.root> <geometry.db>, only checks the
+provenance of a job stopped by max_windows: the PoT is unset, and the geometry
+is the given file.
 """
 
 import collections
@@ -104,7 +108,7 @@ def check_histograms(path):
 HITS_PER_TRACK = 4  # one straw-tube hit per tracking station
 
 
-def check_provenance(path, input_path):
+def check_provenance(path, input_path, limited=False, geometry=None):
     ROOT.gSystem.Load("libSHiPDataModelIO")
     ROOT.gInterpreter.Declare('#include "SHiP/io/Provenance.hpp"')
     provenance = ROOT.SHiP.io.read_provenance(path)
@@ -124,8 +128,12 @@ def check_provenance(path, input_path):
     expect("ancestor producer", str(parent.producer), "make_test_input")
     expect("parents", [str(u) for u in job.parent_job_uuids], [str(parent.job_uuid)])
     expect("input_files", [str(f) for f in job.input_files], [input_path])
+    parent_pot = parent.pot.value() if parent.pot.has_value() else None
     expect("pot", job.pot.value() if job.pot.has_value() else None,
-           parent.pot.value() if parent.pot.has_value() else None)
+           None if limited else parent_pot)
+    if geometry is not None:
+        files = {str(role): str(file) for role, file in job.external_files}
+        expect("geometry file", files.get("geometry"), geometry)
     if not job.external_md5.count("geometry"):
         errors.append("provenance external_md5: no 'geometry'")
     if not job.versions.count("trout"):
@@ -325,6 +333,17 @@ def check_same_output(output_path, other_path):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--limited"]:
+        if len(sys.argv) != 5:
+            print(f"usage: {sys.argv[0]} --limited <results.root> <input.root> <geometry.db>",
+                  file=sys.stderr)
+            sys.exit(2)
+        errors = check_provenance(sys.argv[2], sys.argv[3], limited=True, geometry=sys.argv[4])
+        for error in errors:
+            print(error, file=sys.stderr)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(1 if errors else 0)
     expect_noise_failure = "--expect-noise-failure" in sys.argv[1:]
     args = [arg for arg in sys.argv[1:] if arg != "--expect-noise-failure"]
     if len(args) not in (2, 3, 4) or (expect_noise_failure and len(args) < 3):
