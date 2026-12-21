@@ -30,7 +30,9 @@ using SHiP::trout::kMinHitsPerTrack;
 using SHiP::trout::kStrawHitTimeSelectionNs;
 using SHiP::trout::kStrawMaxFlightNs;
 using SHiP::trout::make_track_candidate;
+using SHiP::trout::MeasurementDiagnostics;
 using SHiP::trout::seed_hit_time_range;
+using SHiP::trout::TrackingDiagnostics;
 using Measurement = SHiP::trout::SpectrometerMeasurements::Measurement;
 using ActsExamples::Index;
 
@@ -143,6 +145,63 @@ void test_a_non_finite_fit_is_a_failed_fit(Checker& check) {
           "a failed fit still carries its hits");
 }
 
+void test_the_diagnostics_account_for_every_candidate(Checker& check) {
+    std::vector<Measurement> const meas{hit(100., 1), hit(110., 2), hit(120., 3), hit(130., 4)};
+    std::vector<Index> const hits{0, 1, 2, 3};
+
+    TrackingDiagnostics seed{.seeds = 1};
+    check(seed.adds_up(), "a seed without candidates adds up");
+
+    // Four CKF candidates: two rejected, one fitted, one diverged.
+    seed.ckf_candidates = 4;
+    check(!seed.adds_up(), "candidates that are not yet accounted for don't add up");
+    seed.record(CandidateRejection::too_few_hits);
+    seed.record(CandidateRejection::hit_outside_time_range);
+    seed.record(make_track_candidate(goodFit(), hits, meas), true);
+    auto diverged = goodFit();
+    diverged.chi2 = std::numeric_limits<double>::quiet_NaN();
+    seed.record(make_track_candidate(diverged, hits, meas), true);
+
+    check(seed == TrackingDiagnostics{.seeds = 1,
+                                      .ckf_candidates = 4,
+                                      .too_few_hits = 1,
+                                      .hit_outside_time_range = 1,
+                                      .failed_fits = 1,
+                                      .non_finite_fits = 1,
+                                      .fitted_candidates = 1},
+          "each candidate is counted under what happened to it");
+    check(seed.adds_up(), "rejected, failed and fitted candidates add up to the CKF's");
+
+    // A refit that itself failed is a failed fit, not a non-finite one.
+    TrackingDiagnostics other{.seeds = 1, .seeds_without_parameters = 1};
+    auto failed = goodFit();
+    failed.fit_status = 1;
+    ++other.ckf_candidates;
+    other.record(make_track_candidate(failed, hits, meas), false);
+    check(other.failed_fits == 1 && other.non_finite_fits == 0,
+          "a failed refit is not counted as non-finite");
+
+    seed += other;
+    check(seed == TrackingDiagnostics{.seeds = 2,
+                                      .seeds_without_parameters = 1,
+                                      .ckf_candidates = 5,
+                                      .too_few_hits = 1,
+                                      .hit_outside_time_range = 1,
+                                      .failed_fits = 2,
+                                      .non_finite_fits = 1,
+                                      .fitted_candidates = 1},
+          "diagnostics add up field by field");
+    check(seed.adds_up(), "and still account for every candidate");
+}
+
+void test_the_measurement_diagnostics_add_up(Checker& check) {
+    MeasurementDiagnostics total{.hits = 10, .no_station = 1, .off_surface = 2};
+    total += MeasurementDiagnostics{.hits = 5, .no_station = 3, .off_surface = 0};
+    check(total == MeasurementDiagnostics{.hits = 15, .no_station = 4, .off_surface = 2},
+          "measurement diagnostics add up field by field");
+    check(total.dropped() == 6, "dropped hits are those without a station or off its surface");
+}
+
 }  // namespace
 
 int main() {
@@ -151,6 +210,8 @@ int main() {
     test_which_candidates_are_refitted(check);
     test_a_candidate_carries_its_sorted_hit_ids_and_earliest_time(check);
     test_a_non_finite_fit_is_a_failed_fit(check);
+    test_the_diagnostics_account_for_every_candidate(check);
+    test_the_measurement_diagnostics_add_up(check);
     if (check.failures != 0) {
         std::println(stderr, "{} check(s) failed", check.failures);
         return 1;
