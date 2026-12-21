@@ -10,6 +10,8 @@
 #include "detectors/spectrometer/generate_seeds.hpp"
 #include "detectors/spectrometer/track_candidates.hpp"
 
+#include <tuple>
+
 #include <SHiP/TrackFitResult.hpp>
 #include <memory>
 #include <spdlog/spdlog.h>
@@ -22,18 +24,21 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
                        phlex::experimental::identifier const& seedLayer) {
     m.transform(
          "fit_seed",
-         [](SeedHitPair const& pair,
-            std::shared_ptr<WindowContext> const& ctx) -> std::vector<TrackCandidate> {
+         [](SeedHitPair const& pair, std::shared_ptr<WindowContext> const& ctx)
+             -> std::tuple<std::vector<TrackCandidate>, TrackingDiagnostics> {
              std::vector<TrackCandidate> results;
+             TrackingDiagnostics diagnostics{.seeds = 1};
+             // A window without straw-tube input has no measurements and no seeds.
              if (!ctx || !ctx->measurements || !ctx->ckf) {
-                 return results;
+                 return std::tuple{std::move(results), diagnostics};
              }
              auto const& meas = ctx->measurements->measurements();
              auto const& m0 = meas[pair.idx0];
              auto const& m1 = meas[pair.idx1];
              auto seed = makeSeedFromHitPair(m0, m1);
              if (!seed) {
-                 return results;
+                 ++diagnostics.seeds_without_parameters;
+                 return std::tuple{std::move(results), diagnostics};
              }
 
              // The CKF selector is limited to the hit times a candidate of
@@ -42,12 +47,9 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
              auto const candidates =
                  ctx->ckf->findCandidateHits(*seed, *ctx->measurements, allowed.lo, allowed.hi);
              for (auto const& hits : candidates) {
+                 ++diagnostics.ckf_candidates;
                  if (auto const checked = check_candidate_hits(hits, meas, allowed); !checked) {
-                     if (checked.error() == CandidateRejection::hit_outside_time_range) {
-                         spdlog::warn(
-                             "fit_seed: dropped a candidate with a hit outside the seed's time "
-                             "range, which the CKF selector should have excluded");
-                     }
+                     diagnostics.record(checked.error());
                      continue;
                  }
                  auto fit = ctx->ckf->refit(*seed, *ctx->measurements, hits);
@@ -56,9 +58,10 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
                  if (fitted && candidate.fit.fit_status != 0) {
                      spdlog::debug("fit_seed: a refit with non-finite results marked as failed");
                  }
+                 diagnostics.record(candidate, fitted);
                  results.push_back(std::move(candidate));
              }
-             return results;
+             return std::tuple{std::move(results), diagnostics};
          },
          phlex::concurrency::unlimited)
         .input_family(
@@ -66,7 +69,8 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
                 .creator = "generate_seeds", .layer = seedLayer, .suffix = "seed_hit_pair"},
             phlex::product_selector{
                 .creator = "prepare_measurements", .layer = layer, .suffix = "window_context"})
-        .output_product_suffixes("track_candidates");
+        // Positional: the elements of the returned tuple.
+        .output_product_suffixes("track_candidates", "diagnostics");
 }
 
 }  // namespace SHiP::trout

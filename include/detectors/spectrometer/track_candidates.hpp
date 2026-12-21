@@ -69,4 +69,64 @@ enum class CandidateRejection : std::uint8_t {
     SHiP::TrackFitResult fit, std::span<ActsExamples::Index const> hits,
     std::span<SpectrometerMeasurements::Measurement const> measurements);
 
+// What happened to the seeds of a window, or of a whole job, on their way to
+// track candidates. Returned by fit_seed next to the candidates of every seed
+// and summed over the job, so that no seed or CKF candidate is dropped
+// without being accounted for.
+struct TrackingDiagnostics {
+    std::uint64_t seeds{0};                     // Seeds looked at.
+    std::uint64_t seeds_without_parameters{0};  // Seeds whose hit pair gives no track parameters.
+    std::uint64_t ckf_candidates{0};            // Hit combinations the CKF found.
+    std::uint64_t too_few_hits{0};              // CKF candidates with too few hits for a refit.
+    std::uint64_t hit_outside_time_range{0};    // CKF candidates the selector should have excluded.
+    std::uint64_t failed_fits{0};               // Refits that failed, non-finite results included.
+    std::uint64_t non_finite_fits{0};    // Refits ACTS reported as good with non-finite results.
+    std::uint64_t fitted_candidates{0};  // Successfully refitted candidates.
+
+    bool operator==(TrackingDiagnostics const&) const = default;
+
+    TrackingDiagnostics& operator+=(TrackingDiagnostics const& other) noexcept {
+        seeds += other.seeds;
+        seeds_without_parameters += other.seeds_without_parameters;
+        ckf_candidates += other.ckf_candidates;
+        too_few_hits += other.too_few_hits;
+        hit_outside_time_range += other.hit_outside_time_range;
+        failed_fits += other.failed_fits;
+        non_finite_fits += other.non_finite_fits;
+        fitted_candidates += other.fitted_candidates;
+        return *this;
+    }
+
+    // Count a CKF candidate that was rejected for the given reason.
+    void record(CandidateRejection rejection) noexcept {
+        switch (rejection) {
+            case CandidateRejection::too_few_hits:
+                ++too_few_hits;
+                break;
+            case CandidateRejection::hit_outside_time_range:
+                ++hit_outside_time_range;
+                break;
+        }
+    }
+
+    // Count a candidate that was refitted. `fitSucceeded` is what the refit
+    // reported; the candidate's own status also reflects non-finite results.
+    void record(TrackCandidate const& candidate, bool fitSucceeded) noexcept {
+        if (candidate.fit.fit_status == 0) {
+            ++fitted_candidates;
+            return;
+        }
+        ++failed_fits;
+        if (fitSucceeded) {
+            ++non_finite_fits;
+        }
+    }
+
+    // Every CKF candidate is rejected, fails its refit or is passed on.
+    [[nodiscard]] bool adds_up() const noexcept {
+        return ckf_candidates ==
+               too_few_hits + hit_outside_time_range + failed_fits + fitted_candidates;
+    }
+};
+
 }  // namespace SHiP::trout

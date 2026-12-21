@@ -22,6 +22,10 @@
 //        transform. Gathers the window's tracks, removes duplicates and keeps
 //        the ones this (overlapping) time window owns.
 //
+//   5. tracking_summary.{hpp,cpp} — window and seed layers -> job, folds +
+//        observers. Sums what stages 1 and 3 report about the hits, seeds and
+//        candidates they dropped, and logs the totals once.
+//
 // See each header for what that stage actually does, and SpectrometerCkf.hpp
 // for the underlying ACTS track-finding/fitting engine all of them share.
 //
@@ -40,6 +44,7 @@
 #include "detectors/spectrometer/generate_seeds.hpp"
 #include "detectors/spectrometer/prepare_measurements.hpp"
 #include "detectors/spectrometer/resolve_tracks.hpp"
+#include "detectors/spectrometer/tracking_summary.hpp"
 #include "io/StrawTiming.hpp"
 #include "phlex/module.hpp"
 
@@ -69,6 +74,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config) {
     SHiP::trout::register_prepare_measurements(m, layer, seedTimeCutNs);
     SHiP::trout::register_generate_seeds(m, layer, seedLayerName);
     SHiP::trout::register_fit_seed(m, layer, seedLayer);
+    SHiP::trout::register_tracking_summary(m, layer, seedLayer);
     SHiP::trout::register_resolve_tracks(m, layerName, seedLayer,
                                          static_cast<std::size_t>(maxSharedHits));
 }

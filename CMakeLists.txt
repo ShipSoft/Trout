@@ -149,6 +149,8 @@ add_library(
     include/detectors/spectrometer/fit_seed.hpp
     src/detectors/spectrometer/resolve_tracks.cpp
     include/detectors/spectrometer/resolve_tracks.hpp
+    src/detectors/spectrometer/tracking_summary.cpp
+    include/detectors/spectrometer/tracking_summary.hpp
     include/detectors/spectrometer/TrackCandidate.hpp
     include/io/StrawTiming.hpp
     include/io/TimeWindow.hpp
