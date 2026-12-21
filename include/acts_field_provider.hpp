@@ -18,7 +18,7 @@ namespace SHiP::trout {
 // copy.
 struct DetectorField {
     // Loads map `map` from `file` (a resolved path, see
-    // SHiP::resolveFieldMapPath), with the map's origin placed at
+    // SHiP::findFieldMapFile), with the map's origin placed at
     // `translation` in the global frame. Defined in acts_field_provider.cpp.
     DetectorField(std::string const& file, std::string const& map,
                   SHiP::Vec3<SHiP::Length> const& translation);

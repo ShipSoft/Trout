@@ -2,13 +2,13 @@ version: 7
 platforms:
 - name: linux-64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=x86_64
 - name: linux-aarch64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=aarch64
@@ -388,10 +388,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -771,10 +771,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -1154,10 +1154,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -1531,10 +1531,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -1910,10 +1910,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -2283,10 +2283,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -2664,10 +2664,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -3039,10 +3039,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -3420,10 +3420,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -3795,10 +3795,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/webcolors-25.10.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -4188,10 +4188,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/urllib3-2.8.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -4575,10 +4575,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/urllib3-2.8.1-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
+      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -8447,7 +8447,7 @@ packages:
   license: BSD-2-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/wrapt?source=compressed-mapping
+  - pkg:pypi/wrapt?source=hash-mapping
   run_exports: {}
   size: 157827
   timestamp: 1793358807107
@@ -13522,7 +13522,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/entrypoints?source=compressed-mapping
+  - pkg:pypi/entrypoints?source=hash-mapping
   run_exports: {}
   size: 13149
   timestamp: 1792090726764
@@ -15146,7 +15146,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/termcolor?source=compressed-mapping
+  - pkg:pypi/termcolor?source=hash-mapping
   run_exports: {}
   size: 18258
   timestamp: 1796992864918
@@ -15322,76 +15322,76 @@ packages:
   run_exports: {}
   size: 24791
   timestamp: 1792622774790
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.0-hc17c8a5_5.conda
-  sha256: 5eef987aca30f833f8b9dbd2f80371f7f0fe024bb52de9bccaa0b294434b4fbc
-  md5: e9429980e1e27d7ac78a80a099a5a2b3
+- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-acts-0.6.1-h6d5a8d1_0.conda
+  sha256: e56f57b77d2b3ce824313f165b63f7ec15bbc4969d5697d8ebe3f72668204e2e
+  md5: f24557e4fa010032181f5f69756a4eb3
   depends:
-  - field-service-core ==0.6.0 h054f974_5
+  - field-service-core ==0.6.1 h054f974_0
   - acts-core
   - libboost-devel
   - eigen
+  - __glibc >=2.17,<3.0.a0
   - libstdcxx >=15
   - libgcc >=15
-  - __glibc >=2.17,<3.0.a0
   - shipdatamodel >=0.7.0,<0.8.0a0
   license: LGPL-3.0-or-later
   run_exports:
     weak:
-    - field-service-acts >=0.6.0,<0.7.0a0
-  size: 60907
-  timestamp: 1797543285878
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.0-h054f974_5.conda
-  sha256: a57ed34057c4b3862562acfb948bcee74031c390406721766ae5938839c806c7
-  md5: ffbd134c248438a10ca5d157db7dd735
+    - field-service-acts >=0.6.1,<0.7.0a0
+  size: 60917
+  timestamp: 1797863008137
+- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
+  sha256: b016f8ff32666227828435f788c8e8d94df21181467837d37ba4404e751997e5
+  md5: 0e2f271d1a7e3a0881a0a39c9d67d826
   depends:
   - mp-units
   - mdspan
   - shipdatamodel >=0.6.0
+  - __glibc >=2.17,<3.0.a0
   - libstdcxx >=15
   - libgcc >=15
-  - __glibc >=2.17,<3.0.a0
-  - mp-units >=2.5.0,<2.6.0a0
   - shipdatamodel >=0.7.0,<0.8.0a0
+  - mp-units >=2.5.0,<2.6.0a0
   license: LGPL-3.0-or-later
   run_exports:
     weak:
-    - field-service-core >=0.6.0,<0.7.0a0
-  size: 128443
-  timestamp: 1797543285878
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.0-hc17c8a5_5.conda
-  sha256: d0c519e870e853bb5de929de1596ad7bf426d30e4a786bb5199c6dd06175317b
-  md5: 5b27806b2f4c543024d3c787c30faa9b
+    - field-service-core >=0.6.1,<0.7.0a0
+  size: 132191
+  timestamp: 1797863008137
+- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
+  sha256: eabf7c5d457cacaeafa990c77bd4068d62701f9487a8af4bc3e7c666f682a816
+  md5: d3ed65ba12f7a419073259e560d6c998
   depends:
-  - field-service-core ==0.6.0 h054f974_5
+  - field-service-core ==0.6.1 h054f974_0
   - libstdcxx >=16.2
+  - __glibc >=2.17,<3.0.a0
   - libstdcxx >=15
   - libgcc >=15
-  - __glibc >=2.17,<3.0.a0
-  - mp-units >=2.5.0,<2.6.0a0
+  - root_cxx_standard ==23
   - root_base >=6.42.0,<6.42.1.0a0
   - shipdatamodel >=0.7.0,<0.8.0a0
-  - root_cxx_standard ==23
+  - mp-units >=2.5.0,<2.6.0a0
   license: LGPL-3.0-or-later
   run_exports:
     weak:
-    - field-service-mapio >=0.6.0,<0.7.0a0
-  size: 239773
-  timestamp: 1797543285878
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.0-hc753a20_5.conda
-  sha256: 455682f388558f26831920030daeca1123b4b3e657b581d4044b565105532b5a
-  md5: 434a807b4367165ea83b624848da3ad2
+    - field-service-mapio >=0.6.1,<0.7.0a0
+  size: 246091
+  timestamp: 1797863008137
+- conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
+  sha256: 4897737555b971919c73185559ceb1b4acb288ec3b4a3a068dee713e9edf5667
+  md5: 454d44b2223aba93023d36b0b2e31927
   depends:
-  - field-service-mapio ==0.6.0 hc17c8a5_5
+  - field-service-mapio ==0.6.1 h6d5a8d1_0
+  - __glibc >=2.17,<3.0.a0
   - libstdcxx >=15
   - libgcc >=15
-  - __glibc >=2.17,<3.0.a0
+  - root_cxx_standard ==23
   - root_base >=6.42.0,<6.42.1.0a0
   - shipdatamodel >=0.7.0,<0.8.0a0
-  - root_cxx_standard ==23
   license: LGPL-3.0-or-later
   run_exports: {}
-  size: 217621
-  timestamp: 1797543285878
+  size: 217267
+  timestamp: 1797863008137
 - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
   sha256: 3584db6d2b6915d6f62f1c650b2a715a42e2c7bb4182e33a76c466fde973481b
   md5: 7d55cc938f73aa89ce2cbb8bdcfa5fe2
@@ -15598,11 +15598,11 @@ packages:
     - shipgeometryservice >=0.6.0,<0.7.0a0
   size: 62472
   timestamp: 1796998698740
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.0-h694fe31_5.conda
-  sha256: 173f88e8b65039f08ffae8be11afe50276255299d2696f6b747beb96301bef2d
-  md5: c66040cf38080adf77117e24d4651ccc
+- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-acts-0.6.1-hc935666_0.conda
+  sha256: cd740bcfc1255f46179aa5040486900ebf135cd93e76084c24839d574b9159c5
+  md5: 9582e473ac16510c149f118700d7dee5
   depends:
-  - field-service-core ==0.6.0 h1e6e18b_5
+  - field-service-core ==0.6.1 h1e6e18b_0
   - acts-core
   - libboost-devel
   - eigen
@@ -15612,12 +15612,12 @@ packages:
   license: LGPL-3.0-or-later
   run_exports:
     weak:
-    - field-service-acts >=0.6.0,<0.7.0a0
-  size: 60600
-  timestamp: 1797543274994
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.0-h1e6e18b_5.conda
-  sha256: dd93564d53b36cdfaf49df495ea6a7cc599f2565e4039f69c0d8875dcedc48d0
-  md5: d48f3748994d4a7ad838c72170e132ba
+    - field-service-acts >=0.6.1,<0.7.0a0
+  size: 60637
+  timestamp: 1797862888244
+- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
+  sha256: d245ac4023ad65b0da7a1ca7b1f3f2e1bed1249090a04a6868d40510f962ccd4
+  md5: 086b5722da19f9f330c5d802c01db4b3
   depends:
   - mp-units
   - mdspan
@@ -15629,41 +15629,41 @@ packages:
   license: LGPL-3.0-or-later
   run_exports:
     weak:
-    - field-service-core >=0.6.0,<0.7.0a0
-  size: 127180
-  timestamp: 1797543274994
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.0-h694fe31_5.conda
-  sha256: 1422bffc640ea5c2d52326cdadf78172aec960f47638b5fb8740528750300e6b
-  md5: 21661363485d75e11b4d9ecc98d52e6b
+    - field-service-core >=0.6.1,<0.7.0a0
+  size: 130807
+  timestamp: 1797862888244
+- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
+  sha256: 85270a70e7399ca3eab8086b66cafda1d64f858c4135d5501475d9e8403ed219
+  md5: d4990ae122e6d5539c973c32d3d98a6b
   depends:
-  - field-service-core ==0.6.0 h1e6e18b_5
+  - field-service-core ==0.6.1 h1e6e18b_0
   - libstdcxx >=16.2
   - libstdcxx >=15
   - libgcc >=15
-  - shipdatamodel >=0.7.0,<0.8.0a0
   - root_cxx_standard ==23
-  - root_base >=6.42.0,<6.42.1.0a0
+  - shipdatamodel >=0.7.0,<0.8.0a0
   - mp-units >=2.5.0,<2.6.0a0
+  - root_base >=6.42.0,<6.42.1.0a0
   license: LGPL-3.0-or-later
   run_exports:
     weak:
-    - field-service-mapio >=0.6.0,<0.7.0a0
-  size: 241410
-  timestamp: 1797543274994
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.0-h4b47d4f_5.conda
-  sha256: 1fb23b449e2ccee9d169d12995941e3a4bbb344e1fb02ef79824a76fb1da04e6
-  md5: 8a67d39cd4f7a43b76b1af74f9d3a5f9
+    - field-service-mapio >=0.6.1,<0.7.0a0
+  size: 247456
+  timestamp: 1797862888244
+- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
+  sha256: 2ff556b7394d12ca8e52ddda8ae5f85a865e7b347c723c33a1fc7ea6c9c7c7e0
+  md5: 69466b70a7cc21337b2610d77ef2fb2b
   depends:
-  - field-service-mapio ==0.6.0 h694fe31_5
+  - field-service-mapio ==0.6.1 hc935666_0
   - libstdcxx >=15
   - libgcc >=15
-  - shipdatamodel >=0.7.0,<0.8.0a0
   - root_cxx_standard ==23
+  - shipdatamodel >=0.7.0,<0.8.0a0
   - root_base >=6.42.0,<6.42.1.0a0
   license: LGPL-3.0-or-later
   run_exports: {}
-  size: 222477
-  timestamp: 1797543274994
+  size: 222418
+  timestamp: 1797862888244
 - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
   sha256: 6a57eacd4aca45796205bfa07770643d2c695a03a9e79f4f64af64f199546b55
   md5: e8b2b45ce8bc22184a624efabfd0f5c8

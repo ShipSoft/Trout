@@ -55,7 +55,8 @@ namespace {
 /// The spectrometer's map and placement: from a placement manifest
 /// (`placements`, field_service docs/placements_format.md) when given,
 /// otherwise from `file`, `map` and `translation`.
-SHiP::FieldMapSource::MagnetConfig spectrometerMagnet(phlex::configuration const& config) {
+SHiP::FieldMapMagnet spectrometerMagnet(phlex::configuration const& config) {
+    auto const directories = SHiP::fieldMapDirectoriesFromEnvironment();
     if (auto const placements = config.get_if_present<std::string>("placements")) {
         if (config.get_if_present<std::string>("file") ||
             config.get_if_present<std::string>("map") ||
@@ -64,22 +65,29 @@ SHiP::FieldMapSource::MagnetConfig spectrometerMagnet(phlex::configuration const
                 "acts_field_provider: 'placements' cannot be combined with 'file', 'map' or "
                 "'translation'");
         }
-        // A bare manifest name resolves via $SHIPFIELD_ROOT/share/field/, where
-        // the ship-field-maps package installs placements.json and its maps.
+        // A bare manifest name is looked up in $SHIPFIELD_ROOT/share/field/,
+        // where the ship-field-maps package installs placements.json and its
+        // maps.
         auto const name = config.get_if_present<std::string>("magnet").value_or("Spectrometer");
-        auto magnets = SHiP::readFieldMapPlacements(*placements).magnets;
-        auto const it = std::ranges::find(magnets, name, &SHiP::FieldMapSource::MagnetConfig::name);
+        auto manifest =
+            SHiP::findFieldMapFile(*placements, directories).and_then(SHiP::readPlacements);
+        if (!manifest)
+            throw std::runtime_error("acts_field_provider: " + manifest.error());
+        auto& magnets = manifest->magnets;
+        auto const it = std::ranges::find(magnets, name, &SHiP::FieldMapMagnet::name);
         if (it == magnets.end())
             throw std::invalid_argument("acts_field_provider: " + *placements + " has no magnet '" +
                                         name + "'");
         return std::move(*it);
     }
 
-    // `file` names the map file (bare filenames resolve under
-    // $SHIPFIELD_ROOT/share/field/, see SHiP::resolveFieldMapPath) and `map`
-    // the map inside it.
-    SHiP::FieldMapSource::MagnetConfig magnet;
-    magnet.file = SHiP::resolveFieldMapPath(config.get<std::string>("file"));
+    // `file` names the map file (bare filenames are looked up in
+    // $SHIPFIELD_ROOT/share/field/) and `map` the map inside it.
+    auto const file = SHiP::findFieldMapFile(config.get<std::string>("file"), directories);
+    if (!file)
+        throw std::runtime_error("acts_field_provider: " + file.error());
+    SHiP::FieldMapMagnet magnet;
+    magnet.file = file->string();
     magnet.map = config.get<std::string>("map");
     // Maps are stored in their own frame; `translation` (mm) places the
     // map's origin in the global frame. Omitted means the origins coincide.

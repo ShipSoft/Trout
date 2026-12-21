@@ -35,7 +35,7 @@ endif()
 find_package(SHiPGeometry CONFIG REQUIRED)
 find_package(SHiPGeometryService 0.6 CONFIG REQUIRED)
 find_package(SHiPDataModel 0.7 REQUIRED)
-find_package(SHiPFieldService 0.6 REQUIRED COMPONENTS MapIO ActsAdapter)
+find_package(SHiPFieldService 0.6.1 REQUIRED COMPONENTS MapIO ActsAdapter)
 find_package(Acts 48 CONFIG REQUIRED)
 
 find_package(Boost REQUIRED)
