@@ -111,13 +111,29 @@ def hit_key(xs, ys, ts):
 
 
 OUTPUT_COLUMNS = ["hit.input_measurements_x", "hit.input_measurements_y",
-                  "hit.input_measurements_t"]
+                  "hit.input_measurements_t", "hit.fitted_measurements_x",
+                  "hit.fitted_measurements_y", "hit.ref_loc"]
 
 
 def found_tracks(output_path):
-    """The output's tracks, each as the key of the hits it was built from."""
+    """The output's tracks, each as the key of the hits it was built from.
+
+    The output's measurements are local to their station's plane, the input's
+    hits global. The plane's centre is the difference between the track's
+    global position on its reference surface (ref_loc) and the local one
+    there: that surface is the first station, whose state is written last.
+    The stations are unrotated and share one transverse centre, which isn't
+    on the beam axis in every geometry version.
+    """
     tracks = ROOT.RDataFrame("spectrometer_tracks", output_path).AsNumpy(OUTPUT_COLUMNS)
-    return collections.Counter(hit_key(*(np.asarray(c) for c in columns))
+
+    def key(xs, ys, ts, fitted_xs, fitted_ys, ref_loc):
+        # Rounded to drop the subtraction's float noise.
+        centre_x = round(ref_loc[0] - np.asarray(fitted_xs)[-1], 6)
+        centre_y = round(ref_loc[1] - np.asarray(fitted_ys)[-1], 6)
+        return hit_key(np.asarray(xs) + centre_x, np.asarray(ys) + centre_y, np.asarray(ts))
+
+    return collections.Counter(key(*columns)
                                for columns in zip(*(tracks[c] for c in OUTPUT_COLUMNS)))
 
 

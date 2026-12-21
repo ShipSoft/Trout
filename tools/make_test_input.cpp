@@ -47,8 +47,10 @@ using SHiP::trout::NamedHit;
 using SHiP::trout::RNTupleFileService;
 using SHiP::trout::TypedHitWriters;
 
-// Global z positions [mm] of the four straw-tube stations
-// (/SHiP/trackers/station_1..4 in the geometry DB).
+// Global z positions [mm] of the hits in the four straw-tube stations
+// (/SHiP/trackers/station_1..4 in the geometry DB). They needn't be the
+// stations' centres, which depend on the geometry version: a hit is assigned to
+// the nearest station within 510 mm (SpectrometerMeasurements.hpp).
 constexpr std::array<double, 4> stat_z = {84070, 86070, 93070, 95070};
 
 constexpr double speed_of_light = 299.792458;  // mm/ns
