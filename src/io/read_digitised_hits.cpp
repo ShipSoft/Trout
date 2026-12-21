@@ -638,7 +638,10 @@ PHLEX_REGISTER_DRIVER(d, config) {
     // copyable view) is taken by value rather than const&. The source comes
     // second, from uses_sources.
     return d.driver(
-        phlex::fixed_hierarchy{std::vector<std::vector<std::string>>{{"job", layer}}},
+        // The job is listed as a layer of its own: phlex only tells a fold that
+        // the job is over, so that it can hand on its result, for the layers of
+        // the hierarchy.
+        phlex::fixed_hierarchy{std::vector<std::vector<std::string>>{{"job"}, {"job", layer}}},
         [layer, max_windows](phlex::data_cell_cursor job, DigitisedHitsSource const& input) {
             if (input.layer() != layer) {
                 throw std::invalid_argument(std::format(
