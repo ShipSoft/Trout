@@ -8,32 +8,15 @@
 #include "detectors/spectrometer/TrackCandidate.hpp"
 #include "detectors/spectrometer/WindowContext.hpp"
 #include "detectors/spectrometer/generate_seeds.hpp"
-#include "io/StrawTiming.hpp"
-
-#include <Acts/Definitions/Units.hpp>
+#include "detectors/spectrometer/track_candidates.hpp"
 
 #include <SHiP/TrackFitResult.hpp>
-#include <algorithm>
-#include <cmath>
-#include <cstddef>
-#include <limits>
 #include <memory>
 #include <spdlog/spdlog.h>
 #include <utility>
 #include <vector>
 
 namespace SHiP::trout {
-
-namespace {
-
-// The spectrometer has 4 stations — demand a candidate use all of them
-// before it's worth a refit. Most CKF candidates are landing at only 1-2
-// hits (well under this), which is a strong sign the crude straight-line
-// seed / nearest-measurement selector (see SpectrometerCkf.hpp) is picking
-// up unrelated-track hits rather than that this cut is too strict.
-constexpr std::size_t kMinHitsPerTrack = 4;
-
-}  // namespace
 
 void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier const& layer,
                        phlex::experimental::identifier const& seedLayer) {
@@ -52,53 +35,27 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
              if (!seed) {
                  return results;
              }
-             // The seed margins (io/StrawTiming.hpp) assume a candidate seeded
-             // at s uses hits in [s - HTS, s + F + HTS]. The CKF gates on its
-             // predicted time, which follows the running q/p and can run past
-             // s + F, so the selector itself is limited to this range: a hit
-             // outside it can't be picked, nor displace an allowed one, so the
-             // seed finds the same candidates in every window that seeds it.
-             double const s = m0.time;
-             double const hitLo = s - (kStrawHitTimeSelectionNs * Acts::UnitConstants::ns);
-             double const hitHi =
-                 s + ((kStrawMaxFlightNs + kStrawHitTimeSelectionNs) * Acts::UnitConstants::ns);
+
+             // The CKF selector is limited to the hit times a candidate of
+             // this seed may use (seed_hit_time_range, track_candidates.hpp).
+             auto const allowed = seed_hit_time_range(m0.time);
              auto const candidates =
-                 ctx->ckf->findCandidateHits(*seed, *ctx->measurements, hitLo, hitHi);
+                 ctx->ckf->findCandidateHits(*seed, *ctx->measurements, allowed.lo, allowed.hi);
              for (auto const& hits : candidates) {
-                 if (hits.size() < kMinHitsPerTrack) {
+                 if (auto const checked = check_candidate_hits(hits, meas, allowed); !checked) {
+                     if (checked.error() == CandidateRejection::hit_outside_time_range) {
+                         spdlog::warn(
+                             "fit_seed: dropped a candidate with a hit outside the seed's time "
+                             "range, which the CKF selector should have excluded");
+                     }
                      continue;
                  }
-                 // Consistency check: the selector already enforces the range.
-                 if (std::ranges::any_of(hits, [&](auto const idx) {
-                         return meas[idx].time < hitLo || meas[idx].time > hitHi;
-                     })) {
-                     spdlog::warn(
-                         "fit_seed: dropped a candidate with a hit outside the seed's time "
-                         "range, which the CKF selector should have excluded");
-                     continue;
-                 }
-                 TrackCandidate candidate{.fit = ctx->ckf->refit(*seed, *ctx->measurements, hits),
-                                          .hitIds = {}};
-                 // ACTS can report a numerically diverged fit as a success;
-                 // non-finite values make it a failed fit, which
-                 // resolve_tracks ranks last and never writes.
-                 if (auto& f = candidate.fit;
-                     f.fit_status == 0 &&
-                     !(std::isfinite(f.chi2) && std::isfinite(f.q_over_p) && std::isfinite(f.phi) &&
-                       std::isfinite(f.theta) && std::isfinite(f.time))) {
+                 auto fit = ctx->ckf->refit(*seed, *ctx->measurements, hits);
+                 bool const fitted = fit.fit_status == 0;
+                 auto candidate = make_track_candidate(std::move(fit), hits, meas);
+                 if (fitted && candidate.fit.fit_status != 0) {
                      spdlog::debug("fit_seed: a refit with non-finite results marked as failed");
-                     f.fit_status = 1;
                  }
-                 // Owned by its earliest hit's time (see TrackCandidate);
-                 // the fitted times are in fit.fitted_measurements_t.
-                 double earliest = std::numeric_limits<double>::infinity();
-                 candidate.hitIds.reserve(hits.size());
-                 for (auto const idx : hits) {
-                     candidate.hitIds.push_back(meas[idx].hitId);
-                     earliest = std::min(earliest, meas[idx].time);
-                 }
-                 std::ranges::sort(candidate.hitIds);
-                 candidate.ownTime = earliest / Acts::UnitConstants::ns;
                  results.push_back(std::move(candidate));
              }
              return results;
