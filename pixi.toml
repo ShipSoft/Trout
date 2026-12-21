@@ -18,8 +18,8 @@ rattler-build = ">=0.35"
 # build_geometry takes the output file only with -o from 0.3.0.
 shipgeometry = ">=0.3"
 # geant4WorldLogical() returns a reference from 0.6, which also drops the
-# pre-0.5 spellings.
-shipgeometryservice = ">=0.6"
+# pre-0.5 spellings. 0.7 removes geant4WorldLogical() from GeometryService.
+shipgeometryservice = ">=0.6,<0.7"
 # SHiPFieldService accepts only the requested minor in find_package
 # (SameMinorVersion), so keep these in step with find_package(SHiPFieldService
 # 0.6) in CMakeLists.txt.
