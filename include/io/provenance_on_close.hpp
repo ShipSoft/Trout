@@ -33,8 +33,11 @@ struct ProvenanceConfig {
     // The digitised files the job reconstructed; their provenance is copied
     // into this file's ancestors.
     std::vector<std::string> input_files;
-    // Protons on target, if the inputs do not all say.
+    // Protons on target, if the inputs do not all say or only part of them
+    // was reconstructed.
     std::optional<double> pot;
+    // The driver's limit on the time windows, if it has one.
+    std::optional<std::uint64_t> max_windows;
     // Files the job depends on, by role; hashed when the record is written.
     std::map<std::string, std::string> external_files;
 };
@@ -127,13 +130,16 @@ class ProvenanceOnClose {
             SHiP::io::add_input(job, ancestors, input, provenance);
         }
         // The PoT the reconstructed sample corresponds to is that of its
-        // inputs; the configuration can supply it for inputs without it.
+        // inputs; the configuration can supply it for inputs without it. A job
+        // that reached max_windows may have left out part of its input, so
+        // the inputs' PoT is not taken over.
+        auto const cells = cells_.load();
+        bool const limited = config_.max_windows && cells >= *config_.max_windows;
         job.pot = config_.pot;
-        if (!job.pot) {
+        if (!job.pot && !limited) {
             job.pot = SHiP::io::sum_counts(parents).pot;
         }
 
-        auto const cells = cells_.load();
         job.n_events_processed = cells;
         job.n_events_written = cells;
 

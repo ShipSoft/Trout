@@ -20,6 +20,7 @@
 #include "acts_geometry_provider.hpp"
 
 #include "SHiP/GeometryService/GeometryThread.h"
+#include "geometry_db_path.hpp"
 #include "phlex/configuration.hpp"
 #include "phlex/resource.hpp"
 
@@ -54,7 +55,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdlib>
-#include <filesystem>  // NOLINT(build/c++17)
 #include <map>
 #include <memory>
 #include <optional>
@@ -215,34 +215,12 @@ std::shared_ptr<Acts::TrackingGeometry> build_tracking_geometry(G4VPhysicalVolum
     return root->construct(blueprintOptions, gctx);
 }
 
-// A db_file that does not exist is looked up by its filename under
-// $SHIPGEOMETRY_ROOT/share/geometry, the same convention as aegir's
-// geometry_geomodel_provider, and only there: without SHIPGEOMETRY_ROOT it
-// is an error, never a same-named file in the working directory.
-std::string resolve_db_file(std::string const& db_file) {
-    if (std::filesystem::exists(db_file)) {
-        return db_file;
-    }
-    // Read once, while phlex creates its resources and before any module
-    // runs; nothing in the job calls setenv.
-    // NOLINTNEXTLINE(concurrency-mt-unsafe)
-    if (auto const* root = std::getenv("SHIPGEOMETRY_ROOT")) {
-        auto const installed = std::filesystem::path(root) / "share" / "geometry" /
-                               std::filesystem::path(db_file).filename();
-        if (std::filesystem::exists(installed)) {
-            return installed.string();
-        }
-    }
-    throw std::runtime_error("acts_geometry_provider: cannot locate geometry DB '" + db_file +
-                             "'; set SHIPGEOMETRY_ROOT or provide an existing path");
-}
-
 }  // namespace
 
 namespace SHiP::trout {
 
 DetectorGeometry::DetectorGeometry(std::string const& dbFile) {
-    auto const path = resolve_db_file(dbFile);
+    auto const path = resolve_geometry_db(dbFile);
     SHiP::geometry_thread().run([&] {
         geometryService = SHiP::GeometryService::sharedFromFile(path);
         // Throws if the GeoModel->G4 conversion fails.

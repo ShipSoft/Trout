@@ -47,6 +47,7 @@ rm -f smoke_reco_output.root smoke_reco_validation.root
 rm -f smoke_indexed_output.root smoke_indexed_validation.root
 rm -f smoke_sparse_output.root smoke_sparse_validation.root
 rm -f smoke_noise_output.root smoke_noise_validation.root
+rm -f smoke_limited_output.root
 
 # Runs a workflow and checks that the reader read the straw-tube hits as
 # expected ("streamed" or "indexed"), so that comparing the two runs below
@@ -68,10 +69,16 @@ run_workflow workflows/smoke_indexed.jsonnet indexed
 run_workflow workflows/smoke_sparse.jsonnet streamed
 run_workflow workflows/smoke_noise.jsonnet streamed
 
+# The same geometry, but only to be found through SHIPGEOMETRY_ROOT.
+mkdir -p smoke_geometry_root/share/geometry
+cp smoke_geometry.db smoke_geometry_root/share/geometry/smoke_installed_geometry.db
+SHIPGEOMETRY_ROOT=$PWD/smoke_geometry_root run_workflow workflows/smoke_limited.jsonnet streamed
+
 for f in smoke_reco_output.root smoke_reco_validation.root \
     smoke_indexed_output.root smoke_indexed_validation.root \
     smoke_sparse_output.root smoke_sparse_validation.root \
-    smoke_noise_output.root smoke_noise_validation.root; do
+    smoke_noise_output.root smoke_noise_validation.root \
+    smoke_limited_output.root; do
     if ! [ -s "$f" ]; then
         echo "missing output: $f" >&2
         exit 1
@@ -84,4 +91,6 @@ python scripts/validate_smoke.py smoke_sparse_output.root smoke_sparse_validatio
     smoke_sparse_input.root
 python scripts/validate_smoke.py --expect-noise-failure smoke_noise_output.root \
     smoke_noise_validation.root smoke_noise_input.root
+python scripts/validate_smoke.py --limited smoke_limited_output.root smoke_input.root \
+    "$PWD/smoke_geometry_root/share/geometry/smoke_installed_geometry.db"
 echo "Smoke test OK"

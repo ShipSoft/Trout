@@ -106,14 +106,15 @@ function(params)
     ),
   };
   // The output module records the job in the file's provenance: the whole
-  // configuration (run_info), the input, whose own provenance it copies, and
-  // the geometry database it reconstructed with.
+  // configuration (run_info), the input, whose own provenance it copies, the
+  // geometry database it reconstructed with, and max_windows, since a job that
+  // stops there does not correspond to the whole input's PoT.
   workflow + {
     modules+: {
       rec_output+: {
         run_info: std.manifestJsonMinified(workflow),
         input_files: [p.input_file],
         external_files: { geometry: p.db_file },
-      },
+      } + (if p.max_windows != null then { max_windows: p.max_windows } else {}),
     },
   }
