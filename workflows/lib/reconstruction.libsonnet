@@ -13,7 +13,8 @@ function(params)
     // default: aegir keeps every Geant4 particle, far more than all the hits.
     sim_particles: false,
     // Process only the first max_windows time windows ("window" data cells);
-    // null processes every window the input spans.
+    // null processes every window. Only stretches of time with detector hits
+    // get a window.
     max_windows: null,
     // Time windows: the width of the slice each window owns, and how far out
     // of time order (behind the latest hit before it) an RNTuple's hits may

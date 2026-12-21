@@ -2,23 +2,23 @@
 //
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-// Unit test for TimeWindowing's input checks (io/TimeWindow.hpp): the window
-// count comes from the hit time span, so a non-finite span or one needing
-// more than kMaxTimeWindows windows must be rejected before the count is
-// cast to size_t (undefined behaviour for inf, or a driver yielding ~1e14
-// data cells for a merely huge span).
+// Unit test for the time windows (io/TimeWindow.hpp): only slices with hits
+// get one, together they own every time exactly once, and times that fit no
+// slice are rejected before the cast to an integer (undefined for inf).
 
 #include "io/TimeWindow.hpp"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <initializer_list>
 #include <limits>
 #include <stdexcept>
 #include <string>
 
 namespace {
 
-using SHiP::trout::kMaxTimeWindows;
+using SHiP::trout::TimeSlices;
 using SHiP::trout::TimeWindowing;
 
 int failures = 0;
@@ -30,13 +30,28 @@ void check(bool ok, std::string const& what) {
     }
 }
 
-bool rejects(double t_min, double t_max, double step) {
+TimeWindowing windows(std::initializer_list<double> times, double step) {
+    TimeSlices slices{step};
+    for (double const t : times)
+        slices.add(t);
+    return TimeWindowing{slices};
+}
+
+bool rejects(double t, double step) {
     try {
-        [[maybe_unused]] TimeWindowing const w{t_min, t_max, step};
+        [[maybe_unused]] auto const w = windows({t}, step);
         return false;
     } catch (std::invalid_argument const&) {
         return true;
     }
+}
+
+// How many windows own `t`.
+int owners(TimeWindowing const& w, double t) {
+    int n = 0;
+    for (std::size_t i = 0; i < w.size(); ++i)
+        n += w.at(i).owns(t) ? 1 : 0;
+    return n;
 }
 
 constexpr double kInfinity = std::numeric_limits<double>::infinity();
@@ -44,14 +59,51 @@ constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 constexpr double kStep = 2000.0;
 
 void counts() {
-    check(TimeWindowing{0.0, 10000.0, kStep}.size() == 5, "counts: 10000 ns in 2000 ns steps");
-    check(TimeWindowing{0.0, 10001.0, kStep}.size() == 6, "counts: a partial last step");
-    check(TimeWindowing{5.0, 5.0, kStep}.size() == 1, "counts: an empty span is one window");
+    check(windows({0.0, 2000.0, 4000.0, 9999.0}, kStep).size() == 4, "counts: slice 3 is empty");
+    check(windows({9999.0, 1.0, 9000.0, 2.0}, kStep).size() == 2, "counts: times out of order");
+    check(windows({-1.0, 1.0}, kStep).size() == 2, "counts: a negative time");
+    check(windows({}, kStep).size() == 1, "counts: no hits is one window");
+}
+
+// A hit from a late decay (Trout issue #88) adds one window, not billions.
+void late_hit() {
+    double const late = 113172624384705.6;
+    auto const w = windows({18.3, 2500.0, late}, kStep);
+    check(w.size() == 3, "late hit: one window more");
+    check(w.at(2).owns(late), "late hit: owned by the last window");
+    check(w.at(1).owns(2500.0), "late hit: the hit before it keeps its window");
+    check(w.at(1).own_hi == w.at(2).own_lo, "late hit: no gap before its window");
+}
+
+// Whatever its time, every hit and truth entry must come out exactly once.
+void tiling() {
+    auto const w = windows({100.0, 7000.0, 1e14}, kStep);
+    for (double const t : {-1e15, -1.0, 0.0, 100.0, 1999.9, 2000.0, 5999.9, 6000.0, 7000.0, 8000.0,
+                           5e13, 1e14, 1e18})
+        check(owners(w, t) == 1, "tiling: " + std::to_string(t) + " has one owner");
+    check(owners(windows({}, kStep), 42.0) == 1, "tiling: without hits");
+}
+
+// Steps that are no exact double: a time on or next to an edge must be in the
+// slice its edges say, or its window would not own it.
+void rounding() {
+    for (double const step : {0.1, 0.3, 1.0 / 3.0, 1999.7}) {
+        for (int k = 1; k < 2000; ++k) {
+            double const edge = k * step;
+            for (double const t : {std::nextafter(edge, 0.0), edge, std::nextafter(edge, 1e9)}) {
+                TimeSlices slices{step};
+                slices.add(t);
+                auto const s = slices.sorted().front();
+                check(t >= slices.edge(s) && t < slices.edge(s + 1),
+                      "rounding: " + std::to_string(t) + " in steps of " + std::to_string(step));
+            }
+        }
+    }
 }
 
 // at() throws past the last window rather than return garbage edges.
 void bounds() {
-    TimeWindowing const w{0.0, 10000.0, kStep};
+    auto const w = windows({0.0, 10000.0}, kStep);
     bool threw = false;
     try {
         [[maybe_unused]] auto const last = w.at(w.size() - 1);
@@ -68,33 +120,27 @@ void bounds() {
     check(threw, "bounds: one past the last window throws out_of_range");
 }
 
-void non_finite() {
-    check(rejects(0.0, kInfinity, kStep), "non-finite: t_max = +inf");
-    check(rejects(-kInfinity, 0.0, kStep), "non-finite: t_min = -inf");
-    check(rejects(kNaN, 0.0, kStep), "non-finite: t_min = NaN");
-    check(rejects(0.0, kNaN, kStep), "non-finite: t_max = NaN");
-    check(rejects(0.0, 1.0, kNaN), "non-finite: step = NaN");
-}
-
-void too_many() {
-    double const atCap = static_cast<double>(kMaxTimeWindows) * kStep;
-    check(!rejects(0.0, atCap, kStep), "too many: exactly kMaxTimeWindows is allowed");
-    check(TimeWindowing{0.0, atCap, kStep}.size() == kMaxTimeWindows,
-          "too many: exactly kMaxTimeWindows windows");
-    check(rejects(0.0, atCap + kStep, kStep), "too many: one more window is rejected");
-    check(rejects(0.0, 1e18, kStep), "too many: a huge hit time");
-    check(rejects(0.0, 1.0, 1e-12), "too many: a tiny step");
-    // t_max - t_min overflows to inf.
-    check(rejects(-1e308, 1e308, kStep), "too many: a span that overflows");
+void unusable() {
+    check(rejects(kInfinity, kStep), "unusable: t = +inf");
+    check(rejects(-kInfinity, kStep), "unusable: t = -inf");
+    check(rejects(kNaN, kStep), "unusable: t = NaN");
+    check(rejects(1.0, kNaN), "unusable: step = NaN");
+    check(rejects(1.0, 0.0), "unusable: step = 0");
+    check(rejects(1.0, -1.0), "unusable: step < 0");
+    check(rejects(1.0, kInfinity), "unusable: step = inf");
+    check(rejects(1e300, kStep), "unusable: a time too large for the grid");
+    check(rejects(1.0, 1e-300), "unusable: a step too small for the grid");
 }
 
 }  // namespace
 
 int main() {
     counts();
+    late_hit();
+    tiling();
+    rounding();
     bounds();
-    non_finite();
-    too_many();
+    unusable();
     if (failures == 0)
         std::puts("test_time_windowing: all checks passed");
     return failures == 0 ? 0 : 1;

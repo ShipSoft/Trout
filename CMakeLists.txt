@@ -267,7 +267,7 @@ target_include_directories(
 target_link_libraries(test_ckf_selector PRIVATE SHiP::DataModel Acts::Core)
 add_test(NAME ckf_selector COMMAND test_ckf_selector)
 
-# TimeWindowing's input checks: header-only, so no libraries.
+# The time windows: header-only, so no libraries.
 add_executable(test_time_windowing tests/test_time_windowing.cpp)
 target_include_directories(
     test_time_windowing

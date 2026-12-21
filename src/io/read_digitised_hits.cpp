@@ -21,8 +21,8 @@
 // with the reader about how many there are.
 //
 // Hits are never loaded whole. A first pass over just the time columns finds
-// the time range — and so the number of windows — and how far out of time
-// order each RNTuple is (io/DigitisedTimeScan.hpp).
+// which stretches of time hold detector hits, each of which gets a window, and
+// how far out of time order each RNTuple is (io/DigitisedTimeScan.hpp).
 // Each RNTuple is then read in one of two ways:
 //
 //   - streamed, if no entry is more than max_lag_ns earlier than an entry
@@ -404,8 +404,8 @@ class DigitisedHitsSource final : public phlex::source {
           scan_{SHiP::trout::scan_input(settings_.input_file, ntuples_, settings_.step_ns)} {
         auto const& windowing = scan_.windowing;
         spdlog::info(
-            "read_digitised_hits: detector hits span [{}, {}] ns, giving {} windows owning "
-            "{} ns each",
+            "read_digitised_hits: detector hits span [{}, {}] ns, giving {} windows with hits, "
+            "in steps of {} ns",
             scan_.all.min, scan_.all.max, windowing.size(), settings_.step_ns);
 
         for (auto const& ntuple : ntuples_) {
