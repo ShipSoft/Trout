@@ -57,8 +57,9 @@ struct TimeScan {
     double max_lag{0.0};
 };
 
+// Adds every time to `slices`, unless that is null.
 inline TimeScan scan_times(std::string const& input_file, std::string const& ntuple_name,
-                           char const* field) {
+                           char const* field, TimeSlices* slices) {
     auto reader = ROOT::RNTupleReader::Open(ntuple_name, input_file);
     auto view = reader->GetView<double>(field);
     TimeScan scan;
@@ -66,8 +67,7 @@ inline TimeScan scan_times(std::string const& input_file, std::string const& ntu
         double const t = view(i);
         // A NaN time is in no window (every comparison is false) and is
         // skipped by min/max, so its hit would silently vanish; an infinite
-        // one would make the window count infinite (TimeWindowing) or, +inf,
-        // still be owned by no window. Neither is a real hit time.
+        // one is in no slice (TimeSlices) or, +inf, owned by no window. Neither is a real hit time.
         if (!std::isfinite(t))
             throw std::runtime_error(
                 std::format("read_digitised_hits: {} entry {} has time {} ns; hit times must be "
@@ -77,6 +77,8 @@ inline TimeScan scan_times(std::string const& input_file, std::string const& ntu
         scan.max_lag = std::max(scan.max_lag, time_lag(scan.max, t));
         scan.min = std::min(scan.min, t);
         scan.max = std::max(scan.max, t);
+        if (slices != nullptr)
+            slices->add(t);
     }
     return scan;
 }
@@ -92,12 +94,10 @@ struct DigitisedNtuple {
     std::string name;
     char const* time_field;
     TimePadding padding;
-    // Whether its times set the span the windows cover. Only detector hits
-    // do: truth (sim_hits, sim_particles) must not move the windows, and can
-    // reach far later times (e.g. late Geant4 decays). Truth outside the span
-    // still lands in the first or last window, whose owned slices extend to
-    // -inf and +inf.
-    bool sets_span;
+    // Whether its times decide where there are windows. Only detector hits
+    // do: truth (sim_hits, sim_particles) must not add windows. Truth away
+    // from any detector hit lands in the window before it (or the first).
+    bool sets_windows;
 };
 
 // The RNTuples read for a given configuration, with their time fields.
@@ -120,20 +120,22 @@ inline std::vector<DigitisedNtuple> digitised_ntuples(bool simulation, bool sim_
 
 struct InputTimeScan {
     std::map<std::string, TimeScan> per_ntuple;
-    TimeScan all;  ///< Over the ntuples that set the span only
+    TimeScan all;  ///< Over the ntuples that set the windows only
     TimeWindowing windowing;
 };
 
 // Scans every RNTuple's time column (each one's max_lag is needed to choose
-// how to read it) and cuts the span of those that set it into windows.
+// how to read it) and makes the windows from those that set them.
 inline InputTimeScan scan_input(std::string const& input_file,
                                 std::vector<DigitisedNtuple> const& ntuples, double step_ns) {
     std::map<std::string, TimeScan> scans;
     TimeScan all;
+    TimeSlices slices{step_ns};
     for (auto const& ntuple : ntuples) {
-        auto const scan = scan_times(input_file, ntuple.name, ntuple.time_field);
+        auto const scan = scan_times(input_file, ntuple.name, ntuple.time_field,
+                                     ntuple.sets_windows ? &slices : nullptr);
         scans[ntuple.name] = scan;
-        if (!ntuple.sets_span)
+        if (!ntuple.sets_windows)
             continue;
         all.min = std::min(all.min, scan.min);
         all.max = std::max(all.max, scan.max);
@@ -142,8 +144,7 @@ inline InputTimeScan scan_input(std::string const& input_file,
         all.min = 0.0;  // no detector hits at all: one window covering everything
         all.max = 0.0;
     }
-    TimeWindowing const windowing{all.min, all.max, step_ns};
-    return InputTimeScan{std::move(scans), all, windowing};
+    return InputTimeScan{std::move(scans), all, TimeWindowing{slices}};
 }
 
 }  // namespace SHiP::trout

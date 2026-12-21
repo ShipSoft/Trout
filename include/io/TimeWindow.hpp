@@ -6,10 +6,11 @@
 //
 // SHiP has no discrete events, so read_digitised_hits cuts the continuous hit
 // stream into time windows, one per data cell of the "window" layer. Each
-// window *owns* a slice [own_lo, own_hi) of the time axis, of width S (the
-// step). The owned slices tile the time axis (the first one extends to -inf,
-// the last one to +inf), so anything assigned by "which window owns its time"
-// lands in exactly one window.
+// window *owns* a slice [own_lo, own_hi) of the time axis: a step of width S
+// holding detector hits, plus any empty steps after it. The owned slices tile
+// the time axis (the first one extends to -inf, the last one to +inf), so
+// anything assigned by "which window owns its time" lands in exactly one
+// window.
 //
 // Each detector then sees its own padded range around the owned slice,
 // [own_lo - before, own_hi + after), sized to the time context that
@@ -24,9 +25,13 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <limits>
+#include <optional>
 #include <stdexcept>
+#include <unordered_set>
+#include <vector>
 
 namespace SHiP::trout {
 
@@ -57,63 +62,94 @@ struct TimeWindow {
     }
 };
 
-// The most windows a TimeWindowing may have: a sanity limit, not a tuning
-// parameter. 1e8 windows of the default 2000 ns step are 200 s of hits,
-// far beyond any input; more means a bad time or step_ns, and would have the
-// driver yield that many data cells.
-inline constexpr std::size_t kMaxTimeWindows = 100'000'000;
-
-// The full set of windows covering [t_min, t_max].
-class TimeWindowing {
+// The slices of the time axis that hold at least one of the added times, on a
+// fixed grid: slice k is [k * step, (k + 1) * step).
+class TimeSlices {
    public:
-    TimeWindowing(double t_min, double t_max, double step) : t0_{t_min}, step_{step} {
-        // Negated so that NaNs are rejected too.
-        if (!(step_ > 0.0))
-            throw std::invalid_argument("time windows need step_ns > 0");
-        if (!std::isfinite(t_min) || !std::isfinite(t_max))
-            throw std::invalid_argument("time windows need finite t_min and t_max");
-        if (!(t_max >= t_min))
-            throw std::invalid_argument("time windows need t_min <= t_max");
-        // Slice i is [t0 + i * S, t0 + (i + 1) * S). The last slice extends
-        // to +inf, so rounding here can never leave a hit uncovered; it only
-        // decides how the tail is split.
-        double const slices = std::ceil((t_max - t_min) / step_);
-        // Checked before the cast, which is undefined for values size_t
-        // can't hold; negated so an overflow to inf is caught too.
-        if (!(slices <= static_cast<double>(kMaxTimeWindows)))
-            throw std::invalid_argument(std::format(
-                "time windows: [{}, {}] ns in steps of {} ns needs {} windows, more than the "
-                "{} allowed (kMaxTimeWindows); check the hit times and step_ns",
-                t_min, t_max, step_, slices, kMaxTimeWindows));
-        n_ = std::max<std::size_t>(1, static_cast<std::size_t>(slices));
+    explicit TimeSlices(double step) : step_{step} {
+        // Negated so that NaN is rejected too.
+        if (!(step_ > 0.0) || !std::isfinite(step_))
+            throw std::invalid_argument("time windows need a finite step_ns > 0");
     }
 
-    std::size_t size() const { return n_; }
+    void add(double t) {
+        if (last_ && t >= edge(*last_) && t < edge(*last_ + 1))
+            return;  // most hits are in the same slice as the one before
+        last_ = slice_of(t);
+        occupied_.insert(*last_);
+    }
+
     double step() const { return step_; }
+    double edge(std::int64_t k) const { return static_cast<double>(k) * step_; }
+
+    std::vector<std::int64_t> sorted() const {
+        std::vector<std::int64_t> slices(occupied_.begin(), occupied_.end());
+        std::ranges::sort(slices);
+        return slices;
+    }
+
+   private:
+    std::int64_t slice_of(double t) const {
+        // Below this, slice numbers are exact as doubles and neighbouring
+        // edges differ. Negated so that non-finite times are rejected too.
+        constexpr double kMaxSlice = 4503599627370496.0;  // 2^52
+        double const k = std::floor(t / step_);
+        if (!(std::abs(k) < kMaxSlice))
+            throw std::invalid_argument(std::format(
+                "time windows: cannot place a hit at {} ns in slices of {} ns; check the hit "
+                "times and step_ns",
+                t, step_));
+        // The division can round across an edge. The edges decide, since
+        // windows are compared against those.
+        auto const slice = static_cast<std::int64_t>(k);
+        if (t < edge(slice))
+            return slice - 1;
+        if (t >= edge(slice + 1))
+            return slice + 1;
+        return slice;
+    }
+
+    double step_;
+    std::optional<std::int64_t> last_;
+    std::unordered_set<std::int64_t> occupied_;
+};
+
+// The windows reconstruction runs over: one per occupied slice, in time
+// order. Stretches without hits get no window of their own, however long,
+// because late decays can leave hits hours after the rest. Each window owns
+// everything up to the start of the next one, so the owned slices still tile
+// the time axis. That stretch holds none of the added times, only truth.
+class TimeWindowing {
+   public:
+    // Without any occupied slice: one window covering everything.
+    explicit TimeWindowing(TimeSlices const& slices) {
+        for (auto const k : slices.sorted())
+            starts_.push_back(slices.edge(k));
+        if (starts_.empty())
+            starts_.push_back(0.0);
+    }
+
+    std::size_t size() const { return starts_.size(); }
 
     // Throws std::out_of_range past the last window. Windows come from
     // read_digitised_hits' driver, which takes the count from this windowing,
     // so that only happens with a driver that doesn't.
     TimeWindow at(std::size_t i) const {
-        if (i >= n_)
+        if (i >= size())
             throw std::out_of_range(
                 std::format("time window {} requested, but there are only {}; the driver must be "
                             "read_digitised_hits with this source in uses_sources",
-                            i, n_));
+                            i, size()));
         double const inf = std::numeric_limits<double>::infinity();
-        // Both edges come from edge(), so window i's own_hi is bit-for-bit
-        // window i + 1's own_lo and no time falls between owned slices.
+        // Window i's own_hi is bit-for-bit window i + 1's own_lo, so no time
+        // falls between owned slices.
         return TimeWindow{.index = i,
-                          .own_lo = i == 0 ? -inf : edge(i),
-                          .own_hi = i + 1 == n_ ? inf : edge(i + 1)};
+                          .own_lo = i == 0 ? -inf : starts_[i],
+                          .own_hi = i + 1 == size() ? inf : starts_[i + 1]};
     }
 
    private:
-    double edge(std::size_t i) const { return t0_ + static_cast<double>(i) * step_; }
-
-    double t0_;
-    double step_;
-    std::size_t n_;
+    std::vector<double> starts_;
 };
 
 }  // namespace SHiP::trout

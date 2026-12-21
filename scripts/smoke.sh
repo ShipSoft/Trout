@@ -29,7 +29,10 @@ EOF
 
 # Ten events 1 us apart, spanning several of the default 2 us time windows.
 "./${TROUT_BUILD_DIR:-build}/make_test_input" smoke_input.root 10 1000
-# The same, with a noise hit along each track, 200 ns late: more than the
+# Ten events 100 s apart. Not hours, because the check compares times to 1e-3 ns,
+# which a double cannot hold for much later times.
+"./${TROUT_BUILD_DIR:-build}/make_test_input" smoke_sparse_input.root 10 1e11
+# The first input again, with a noise hit along each track, 200 ns late: more than the
 # 100 ns spread of an event's tracks, so it is out of time for all of them.
 # Expected to fail the truth check for now: the CKF accepts hits within
 # +-2 us of the predicted time (io/StrawTiming.hpp) and picks the nearest in
@@ -42,6 +45,7 @@ EOF
 # Remove outputs from previous runs so stale files cannot pass the checks.
 rm -f smoke_reco_output.root smoke_reco_validation.root
 rm -f smoke_indexed_output.root smoke_indexed_validation.root
+rm -f smoke_sparse_output.root smoke_sparse_validation.root
 rm -f smoke_noise_output.root smoke_noise_validation.root
 
 # Runs a workflow and checks that the reader read the straw-tube hits as
@@ -61,10 +65,12 @@ run_workflow() {
 
 run_workflow workflows/smoke.jsonnet streamed
 run_workflow workflows/smoke_indexed.jsonnet indexed
+run_workflow workflows/smoke_sparse.jsonnet streamed
 run_workflow workflows/smoke_noise.jsonnet streamed
 
 for f in smoke_reco_output.root smoke_reco_validation.root \
     smoke_indexed_output.root smoke_indexed_validation.root \
+    smoke_sparse_output.root smoke_sparse_validation.root \
     smoke_noise_output.root smoke_noise_validation.root; do
     if ! [ -s "$f" ]; then
         echo "missing output: $f" >&2
@@ -74,6 +80,8 @@ done
 python scripts/validate_smoke.py smoke_reco_output.root smoke_reco_validation.root smoke_input.root
 python scripts/validate_smoke.py smoke_indexed_output.root smoke_indexed_validation.root \
     smoke_input.root smoke_reco_output.root
+python scripts/validate_smoke.py smoke_sparse_output.root smoke_sparse_validation.root \
+    smoke_sparse_input.root
 python scripts/validate_smoke.py --expect-noise-failure smoke_noise_output.root \
     smoke_noise_validation.root smoke_noise_input.root
 echo "Smoke test OK"
