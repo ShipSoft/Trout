@@ -39,8 +39,9 @@ constexpr double kMinForwardCosine = 0.9;
 class SeedGenObject {
    public:
     explicit SeedGenObject(std::shared_ptr<WindowContext> const& ctx) {
-        if (!ctx || !ctx->measurements)
+        if (!ctx || !ctx->measurements) {
             return;
+        }
 
         // Station geometry ids assigned in acts_geometry_provider.cpp: volume 1,
         // sensitive = station index (1-based).
@@ -58,8 +59,9 @@ class SeedGenObject {
         for (auto const& sl :
              ActsExamples::selectModule(ctx->measurements->sourceLinks(), station1Id)) {
             double const t = meas[sl.index()].time;
-            if (t >= seedLo && t < seedHi)
+            if (t >= seedLo && t < seedHi) {
                 hits1.push_back(sl.index());
+            }
         }
         // Station-2 hits as (time, index), sorted by time, so each station-1
         // hit's partners are one range: a seed has |(t2 - t1) - d/c| <= cut,
@@ -69,8 +71,9 @@ class SeedGenObject {
         // trying every pair.
         std::vector<std::pair<double, ActsExamples::Index>> hits2;
         for (auto const& sl :
-             ActsExamples::selectModule(ctx->measurements->sourceLinks(), station2Id))
+             ActsExamples::selectModule(ctx->measurements->sourceLinks(), station2Id)) {
             hits2.emplace_back(meas[sl.index()].time, sl.index());
+        }
         std::ranges::sort(hits2);
 
         double const cut = ctx->seedTimeCut * Acts::UnitConstants::ns;
@@ -85,10 +88,12 @@ class SeedGenObject {
                 // In ACTS units c = 1, so the distance is the flight time at
                 // beta = 1 and dt is the measured time difference minus it.
                 double const dt = std::abs((m1.time - m0.time) - delta.norm());
-                if (dt > cut)
+                if (dt > cut) {
                     continue;
-                if (delta.normalized().z() >= kMinForwardCosine)
+                }
+                if (delta.normalized().z() >= kMinForwardCosine) {
                     seeds_.push_back(SeedHitPair{.idx0 = i1, .idx1 = it->second});
+                }
             }
         }
 

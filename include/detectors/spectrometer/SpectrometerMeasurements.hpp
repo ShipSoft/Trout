@@ -70,8 +70,9 @@ class SpectrometerMeasurements {
                              const Acts::GeometryContext& gctx,
                              const std::vector<SHiP::RecHit>& hits,
                              const std::vector<std::uint64_t>& hitIds, double zWindowMm = 510.0) {
-        if (hitIds.size() != hits.size())
+        if (hitIds.size() != hits.size()) {
             throw std::invalid_argument("SpectrometerMeasurements: need one id per hit");
+        }
         double const zWindow = zWindowMm * Acts::UnitConstants::mm;
         std::vector<std::pair<const Acts::Surface*, double>> stationSurfaces;
         geometry.visitSurfaces(
@@ -92,18 +93,25 @@ class SpectrometerMeasurements {
                     best = s;
                 }
             }
-            if (!best)
+            if (!best) {
                 continue;  // no station within window — drop the hit
+            }
             auto locRes = best->globalToLocal(gctx, global, Acts::Vector3::UnitZ(), zWindow);
-            if (!locRes.ok())
+            if (!locRes.ok()) {
                 continue;
+            }
             double const time = hit.time * Acts::UnitConstants::ns;
-            HitUncertaintyContext const uncertaintyContext{global, time};
+            HitUncertaintyContext const uncertaintyContext{.globalPosition = global, .time = time};
             auto const cov = hitCovariance(uncertaintyContext);
             auto const timeVariance = hitTimeVariance(uncertaintyContext);
             auto const idx = static_cast<ActsExamples::Index>(m_measurements.size());
-            m_measurements.push_back(
-                Measurement{best, global, locRes.value(), cov, time, timeVariance, hitIds[h]});
+            m_measurements.push_back(Measurement{.surface = best,
+                                                 .global = global,
+                                                 .local = locRes.value(),
+                                                 .covariance = cov,
+                                                 .time = time,
+                                                 .timeVariance = timeVariance,
+                                                 .hitId = hitIds[h]});
             m_sourceLinks.emplace(best->geometryId(), idx);
         }
     }
@@ -185,21 +193,24 @@ struct NearestInTimeGate {
             auto const pred = it->predicted();
             auto const sl = it->getUncalibratedSourceLink().template get<IndexSourceLink>();
             double const t = (*measurements)[sl.index()].time;
-            if (t < allowedLo || t > allowedHi)
+            if (t < allowedLo || t > allowedHi) {
                 continue;
-            if (std::abs(t - pred[Acts::eBoundTime]) > strawHitTimeSelection)
+            }
+            if (std::abs(t - pred[Acts::eBoundTime]) > strawHitTimeSelection) {
                 continue;
+            }
             auto const meas = it->template calibrated<2>();
             double const dx = pred[Acts::eBoundLoc0] - meas[0];
             double const dy = pred[Acts::eBoundLoc1] - meas[1];
-            double const dist2 = dx * dx + dy * dy;
+            double const dist2 = (dx * dx) + (dy * dy);
             if (dist2 < bestDist2) {
                 bestDist2 = dist2;
                 best = it;
             }
         }
-        if (best == candidates.end())  // nothing allowed in time: no hit on this surface
+        if (best == candidates.end()) {  // nothing allowed in time: no hit on this surface
             return std::pair{candidates.begin(), candidates.begin()};
+        }
         std::iter_swap(candidates.begin(), best);
         return std::pair{candidates.begin(), std::next(candidates.begin())};
     }

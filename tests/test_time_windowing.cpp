@@ -32,8 +32,9 @@ void check(bool ok, std::string const& what) {
 
 TimeWindowing windows(std::initializer_list<double> times, double step) {
     TimeSlices slices{step};
-    for (double const t : times)
+    for (double const t : times) {
         slices.add(t);
+    }
     return TimeWindowing{slices};
 }
 
@@ -49,8 +50,9 @@ bool rejects(double t, double step) {
 // How many windows own `t`.
 int owners(TimeWindowing const& w, double t) {
     int n = 0;
-    for (std::size_t i = 0; i < w.size(); ++i)
+    for (std::size_t i = 0; i < w.size(); ++i) {
         n += w.at(i).owns(t) ? 1 : 0;
+    }
     return n;
 }
 
@@ -79,8 +81,9 @@ void late_hit() {
 void tiling() {
     auto const w = windows({100.0, 7000.0, 1e14}, kStep);
     for (double const t : {-1e15, -1.0, 0.0, 100.0, 1999.9, 2000.0, 5999.9, 6000.0, 7000.0, 8000.0,
-                           5e13, 1e14, 1e18})
+                           5e13, 1e14, 1e18}) {
         check(owners(w, t) == 1, "tiling: " + std::to_string(t) + " has one owner");
+    }
     check(owners(windows({}, kStep), 42.0) == 1, "tiling: without hits");
 }
 
@@ -141,7 +144,8 @@ int main() {
     rounding();
     bounds();
     unusable();
-    if (failures == 0)
+    if (failures == 0) {
         std::puts("test_time_windowing: all checks passed");
+    }
     return failures == 0 ? 0 : 1;
 }

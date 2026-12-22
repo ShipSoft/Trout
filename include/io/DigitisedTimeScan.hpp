@@ -68,17 +68,19 @@ inline TimeScan scan_times(std::string const& input_file, std::string const& ntu
         // A NaN time is in no window (every comparison is false) and is
         // skipped by min/max, so its hit would silently vanish; an infinite
         // one is in no slice (TimeSlices) or, +inf, owned by no window. Neither is a real hit time.
-        if (!std::isfinite(t))
+        if (!std::isfinite(t)) {
             throw std::runtime_error(
                 std::format("read_digitised_hits: {} entry {} has time {} ns; hit times must be "
                             "finite",
                             ntuple_name, i, t));
+        }
         // time_lag: the streamed reader computes it the same way (TimeLag.hpp).
         scan.max_lag = std::max(scan.max_lag, time_lag(scan.max, t));
         scan.min = std::min(scan.min, t);
         scan.max = std::max(scan.max, t);
-        if (slices != nullptr)
+        if (slices != nullptr) {
             slices->add(t);
+        }
     }
     return scan;
 }
@@ -105,16 +107,38 @@ struct DigitisedNtuple {
 // digitised_output_module.cpp — field name "hit" is constant for all of them
 // (TypedHitWriter<Hit> always names its field "hit").
 inline std::vector<DigitisedNtuple> digitised_ntuples(bool simulation, bool sim_particles) {
-    std::vector<DigitisedNtuple> ntuples{
-        {"ubt_hits", time_field<SHiP::UBTHit>, kNoPadding, true},
-        {"sbt_hits", time_field<SHiP::SBTHit>, kNoPadding, true},
-        {"straw_tubes_hits", time_field<SHiP::StrawTubesHit>, kStrawTubesPadding, true},
-        {"calorimeter_hits", time_field<SHiP::CaloHit>, kNoPadding, true},
-        {"timing_detector_hits", time_field<SHiP::TimeDetHit>, kNoPadding, true}};
-    if (simulation)
-        ntuples.push_back({"sim_hits", time_field<SHiP::SimHit>, kNoPadding, false});
-    if (simulation && sim_particles)
-        ntuples.push_back({"sim_particles", time_field<SHiP::SimParticle>, kNoPadding, false});
+    std::vector<DigitisedNtuple> ntuples{{.name = "ubt_hits",
+                                          .time_field = time_field<SHiP::UBTHit>,
+                                          .padding = kNoPadding,
+                                          .sets_windows = true},
+                                         {.name = "sbt_hits",
+                                          .time_field = time_field<SHiP::SBTHit>,
+                                          .padding = kNoPadding,
+                                          .sets_windows = true},
+                                         {.name = "straw_tubes_hits",
+                                          .time_field = time_field<SHiP::StrawTubesHit>,
+                                          .padding = kStrawTubesPadding,
+                                          .sets_windows = true},
+                                         {.name = "calorimeter_hits",
+                                          .time_field = time_field<SHiP::CaloHit>,
+                                          .padding = kNoPadding,
+                                          .sets_windows = true},
+                                         {.name = "timing_detector_hits",
+                                          .time_field = time_field<SHiP::TimeDetHit>,
+                                          .padding = kNoPadding,
+                                          .sets_windows = true}};
+    if (simulation) {
+        ntuples.push_back({.name = "sim_hits",
+                           .time_field = time_field<SHiP::SimHit>,
+                           .padding = kNoPadding,
+                           .sets_windows = false});
+    }
+    if (simulation && sim_particles) {
+        ntuples.push_back({.name = "sim_particles",
+                           .time_field = time_field<SHiP::SimParticle>,
+                           .padding = kNoPadding,
+                           .sets_windows = false});
+    }
     return ntuples;
 }
 
@@ -135,8 +159,9 @@ inline InputTimeScan scan_input(std::string const& input_file,
         auto const scan = scan_times(input_file, ntuple.name, ntuple.time_field,
                                      ntuple.sets_windows ? &slices : nullptr);
         scans[ntuple.name] = scan;
-        if (!ntuple.sets_windows)
+        if (!ntuple.sets_windows) {
             continue;
+        }
         all.min = std::min(all.min, scan.min);
         all.max = std::max(all.max, scan.max);
     }
@@ -144,7 +169,8 @@ inline InputTimeScan scan_input(std::string const& input_file,
         all.min = 0.0;  // no detector hits at all: one window covering everything
         all.max = 0.0;
     }
-    return InputTimeScan{std::move(scans), all, TimeWindowing{slices}};
+    return InputTimeScan{
+        .per_ntuple = std::move(scans), .all = all, .windowing = TimeWindowing{slices}};
 }
 
 }  // namespace SHiP::trout

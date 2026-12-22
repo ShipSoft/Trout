@@ -68,8 +68,9 @@ std::optional<double> parse_time(char const* arg) {
     } catch (std::exception const&) {
         return std::nullopt;
     }
-    if (consumed == 0 || arg[consumed] != '\0' || !std::isfinite(value) || value < 0.0)
+    if (consumed == 0 || arg[consumed] != '\0' || !std::isfinite(value) || value < 0.0) {
         return std::nullopt;
+    }
     return value;
 }
 
@@ -156,12 +157,12 @@ int main(int argc, char* argv[]) {
                         sim_hit.detector_id = static_cast<std::int32_t>(detector);
                         sim_hit.track_id = track;
                         sim_hit.pdg_code = particle.pdg_code;
-                        sim_hit.position = {x_ref + slope_x * (z - z_ref) + rng.gaussian(0.0, 1.0),
-                                            y_ref + slope_y * (z - z_ref) + rng.gaussian(0.0, 1.0),
-                                            z};
+                        sim_hit.position = {
+                            x_ref + (slope_x * (z - z_ref)) + rng.gaussian(0.0, 1.0),
+                            y_ref + (slope_y * (z - z_ref)) + rng.gaussian(0.0, 1.0), z};
                         sim_hit.momentum = particle.momentum;
                         sim_hit.energy_deposit = rng.uniform(0.0, 0.1);
-                        sim_hit.time = track_time + (z - stat_z.front()) / speed_of_light +
+                        sim_hit.time = track_time + ((z - stat_z.front()) / speed_of_light) +
                                        rng.uniform(-1.0, 1.0);
                         sim_hit.path_length = rng.uniform(0.0, 10.0);
                         writers.get<SHiP::SimHit>().write(sim_hit);
@@ -176,10 +177,10 @@ int main(int argc, char* argv[]) {
                         SHiP::SimHit sim_hit;
                         sim_hit.detector_id = static_cast<std::int32_t>(detector);
                         sim_hit.track_id = -1;
-                        sim_hit.position = {x_ref + slope_x * (z - z_ref),
-                                            y_ref + slope_y * (z - z_ref), z};
+                        sim_hit.position = {x_ref + (slope_x * (z - z_ref)),
+                                            y_ref + (slope_y * (z - z_ref)), z};
                         sim_hit.time =
-                            track_time + (z - stat_z.front()) / speed_of_light + noise_offset_ns;
+                            track_time + ((z - stat_z.front()) / speed_of_light) + noise_offset_ns;
                         writers.get<SHiP::SimHit>().write(sim_hit);
                         SHiP::StrawTubesHit hit;
                         hit.rec_hit = SHiP::from_sim_hit(sim_hit);

@@ -42,14 +42,16 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
          [](SeedHitPair const& pair,
             std::shared_ptr<WindowContext> const& ctx) -> std::vector<TrackCandidate> {
              std::vector<TrackCandidate> results;
-             if (!ctx || !ctx->measurements || !ctx->ckf)
+             if (!ctx || !ctx->measurements || !ctx->ckf) {
                  return results;
+             }
              auto const& meas = ctx->measurements->measurements();
              auto const& m0 = meas[pair.idx0];
              auto const& m1 = meas[pair.idx1];
              auto seed = makeSeedFromHitPair(m0, m1);
-             if (!seed)
+             if (!seed) {
                  return results;
+             }
              // The seed margins (io/StrawTiming.hpp) assume a candidate seeded
              // at s uses hits in [s - HTS, s + F + HTS]. The CKF gates on its
              // predicted time, which follows the running q/p and can run past
@@ -60,10 +62,12 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
              double const hitLo = s - (kStrawHitTimeSelectionNs * Acts::UnitConstants::ns);
              double const hitHi =
                  s + ((kStrawMaxFlightNs + kStrawHitTimeSelectionNs) * Acts::UnitConstants::ns);
-             auto candidates = ctx->ckf->findCandidateHits(*seed, *ctx->measurements, hitLo, hitHi);
+             auto const candidates =
+                 ctx->ckf->findCandidateHits(*seed, *ctx->measurements, hitLo, hitHi);
              for (auto const& hits : candidates) {
-                 if (hits.size() < kMinHitsPerTrack)
+                 if (hits.size() < kMinHitsPerTrack) {
                      continue;
+                 }
                  // Consistency check: the selector already enforces the range.
                  if (std::ranges::any_of(hits, [&](auto const idx) {
                          return meas[idx].time < hitLo || meas[idx].time > hitHi;
@@ -73,7 +77,8 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
                          "range, which the CKF selector should have excluded");
                      continue;
                  }
-                 TrackCandidate candidate{ctx->ckf->refit(*seed, *ctx->measurements, hits), {}};
+                 TrackCandidate candidate{.fit = ctx->ckf->refit(*seed, *ctx->measurements, hits),
+                                          .hitIds = {}};
                  // ACTS can report a numerically diverged fit as a success;
                  // non-finite values make it a failed fit, which
                  // resolve_tracks ranks last and never writes.

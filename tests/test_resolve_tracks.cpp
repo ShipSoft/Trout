@@ -66,9 +66,11 @@ TrackCandidate candidate(double tag, double time, std::vector<std::uint64_t> hit
 // How often the track tagged `tag` is written across the given window outputs.
 std::size_t written(std::vector<std::vector<SHiP::TrackFitResult>> const& outputs, double tag) {
     std::size_t n = 0;
-    for (auto const& out : outputs)
-        for (auto const& t : out)
+    for (auto const& out : outputs) {
+        for (auto const& t : out) {
             n += t.q_over_p == tag ? 1 : 0;
+        }
+    }
     return n;
 }
 
@@ -158,16 +160,18 @@ std::vector<double> reference(std::vector<TrackCandidate> const& candidates,
     std::vector<double> tags;
     for (auto k = order.begin(); k != order.end(); ++k) {
         auto const& c = candidates[*k];
-        if (c.fit.fit_status != 0 || !window.owns(c.ownTime))
+        if (c.fit.fit_status != 0 || !window.owns(c.ownTime)) {
             continue;
+        }
         bool const outranked = std::any_of(order.begin(), k, [&](std::size_t const j) {
             auto const& b = candidates[j];
             std::vector<std::uint64_t> shared;
             std::ranges::set_intersection(b.hitIds, c.hitIds, std::back_inserter(shared));
             return b.hitIds == c.hitIds || shared.size() > maxSharedHits;
         });
-        if (!outranked)
+        if (!outranked) {
             tags.push_back(c.fit.q_over_p);
+        }
     }
     return tags;
 }
@@ -181,25 +185,28 @@ std::vector<double> reference(std::vector<TrackCandidate> const& candidates,
 // q_over_p may be NaN here.
 std::vector<double> ranked_tags(std::vector<TrackCandidate> const& candidates) {
     std::vector<double> tags;
-    for (auto const i : SHiP::trout::detail::rank_candidates(candidates))
+    for (auto const i : SHiP::trout::detail::rank_candidates(candidates)) {
         tags.push_back(candidates[i].ownTime);
+    }
     return tags;
 }
 
 void check_order_independent(std::vector<TrackCandidate> const& candidates,
                              std::string const& what) {
     std::vector<std::size_t> perm(candidates.size());
-    for (std::size_t i = 0; i < perm.size(); ++i)
+    for (std::size_t i = 0; i < perm.size(); ++i) {
         perm[i] = i;
+    }
     std::vector<double> first;
     do {
         std::vector<TrackCandidate> shuffled;
-        for (auto const i : perm)
+        for (auto const i : perm) {
             shuffled.push_back(candidates[i]);
+        }
         auto const tags = ranked_tags(shuffled);
-        if (first.empty())
+        if (first.empty()) {
             first = tags;
-        else if (tags != first) {
+        } else if (tags != first) {
             check(false, what + ": the ranking depends on the input order");
             return;
         }
@@ -264,8 +271,9 @@ void random_equivalence() {
                 c.ownTime = src.ownTime;
             } else {
                 std::set<std::uint64_t> hits;
-                for (auto const k = nHits(rng); hits.size() < k;)
+                for (auto const k = nHits(rng); hits.size() < k;) {
                     hits.insert(hitPool(rng));
+                }
                 c.hitIds.assign(hits.begin(), hits.end());
                 c.ownTime = time(rng);
             }
@@ -278,8 +286,9 @@ void random_equivalence() {
         for (auto const& window : {kW1, kW2}) {
             for (auto const m : maxShared) {
                 std::vector<double> got;
-                for (auto const& t : resolve_tracks(candidates, window, m))
+                for (auto const& t : resolve_tracks(candidates, window, m)) {
                     got.push_back(t.q_over_p);
+                }
                 check(got == reference(candidates, window, m),
                       "random: trial " + std::to_string(trial) + ", window " +
                           std::to_string(window.index) + ", maxSharedHits " + std::to_string(m) +
@@ -300,7 +309,8 @@ int main() {
     no_clash();
     nan_tie_breaks();
     random_equivalence();
-    if (failures == 0)
+    if (failures == 0) {
         std::printf("test_resolve_tracks: all checks passed\n");
+    }
     return failures == 0 ? 0 : 1;
 }

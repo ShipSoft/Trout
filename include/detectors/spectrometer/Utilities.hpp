@@ -33,7 +33,7 @@ inline TrackFitResult fromActsFitResult(
 
     auto track = actsResult.value();
     const auto& params = track.parameters();
-    auto& states = tracks.trackStateContainer();
+    auto const& states = tracks.trackStateContainer();
 
     result.fit_status = 0;
     result.chi2 = track.chi2();
@@ -77,7 +77,7 @@ inline TrackFitResult fromActsFitResult(
         // loc0/loc1 come first whether or not the state also measures time
         // (the refit's calibratorWithTime adds it as a third coordinate).
         auto const meas = ts.effectiveCalibrated();
-        auto smooth = ts.smoothed();
+        auto const smooth = ts.smoothed();
 
         Acts::Vector2 fitted;
         fitted << smooth[Acts::eBoundLoc0], smooth[Acts::eBoundLoc1];

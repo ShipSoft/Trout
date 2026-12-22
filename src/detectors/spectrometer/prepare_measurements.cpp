@@ -55,10 +55,11 @@ void register_prepare_measurements(ModuleProxy const& m,
 
              std::vector<SHiP::RecHit> hits;
              hits.reserve(ip->size());
-             for (auto const& h : *ip)
+             for (auto const& h : *ip) {
                  hits.push_back(h.rec_hit);
+             }
 
-             auto gctx = Acts::GeometryContext::dangerouslyDefaultConstruct();
+             auto const gctx = Acts::GeometryContext::dangerouslyDefaultConstruct();
              ctx->measurements = std::make_shared<SpectrometerMeasurements>(
                  *detector->trackingGeometry, gctx, hits, *ids);
              ctx->ckf = std::make_shared<SpectrometerCkf>(detector->trackingGeometry, field->field);
