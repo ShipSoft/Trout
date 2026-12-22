@@ -58,7 +58,7 @@ struct TimeWindow {
 
     // The owned slice widened by `padding`.
     TimeRange padded(TimePadding const& padding) const {
-        return TimeRange{own_lo - padding.before_ns, own_hi + padding.after_ns};
+        return TimeRange{.lo = own_lo - padding.before_ns, .hi = own_hi + padding.after_ns};
     }
 };
 
@@ -68,13 +68,15 @@ class TimeSlices {
    public:
     explicit TimeSlices(double step) : step_{step} {
         // Negated so that NaN is rejected too.
-        if (!(step_ > 0.0) || !std::isfinite(step_))
+        if (!(step_ > 0.0) || !std::isfinite(step_)) {
             throw std::invalid_argument("time windows need a finite step_ns > 0");
+        }
     }
 
     void add(double t) {
-        if (last_ && t >= edge(*last_) && t < edge(*last_ + 1))
+        if (last_ && t >= edge(*last_) && t < edge(*last_ + 1)) {
             return;  // most hits are in the same slice as the one before
+        }
         last_ = slice_of(t);
         occupied_.insert(*last_);
     }
@@ -94,18 +96,21 @@ class TimeSlices {
         // edges differ. Negated so that non-finite times are rejected too.
         constexpr double kMaxSlice = 4503599627370496.0;  // 2^52
         double const k = std::floor(t / step_);
-        if (!(std::abs(k) < kMaxSlice))
+        if (!(std::abs(k) < kMaxSlice)) {
             throw std::invalid_argument(std::format(
                 "time windows: cannot place a hit at {} ns in slices of {} ns; check the hit "
                 "times and step_ns",
                 t, step_));
+        }
         // The division can round across an edge. The edges decide, since
         // windows are compared against those.
         auto const slice = static_cast<std::int64_t>(k);
-        if (t < edge(slice))
+        if (t < edge(slice)) {
             return slice - 1;
-        if (t >= edge(slice + 1))
+        }
+        if (t >= edge(slice + 1)) {
             return slice + 1;
+        }
         return slice;
     }
 
@@ -123,10 +128,12 @@ class TimeWindowing {
    public:
     // Without any occupied slice: one window covering everything.
     explicit TimeWindowing(TimeSlices const& slices) {
-        for (auto const k : slices.sorted())
+        for (auto const k : slices.sorted()) {
             starts_.push_back(slices.edge(k));
-        if (starts_.empty())
+        }
+        if (starts_.empty()) {
             starts_.push_back(0.0);
+        }
     }
 
     std::size_t size() const { return starts_.size(); }
@@ -135,11 +142,12 @@ class TimeWindowing {
     // read_digitised_hits' driver, which takes the count from this windowing,
     // so that only happens with a driver that doesn't.
     TimeWindow at(std::size_t i) const {
-        if (i >= size())
+        if (i >= size()) {
             throw std::out_of_range(
                 std::format("time window {} requested, but there are only {}; the driver must be "
                             "read_digitised_hits with this source in uses_sources",
                             i, size()));
+        }
         double const inf = std::numeric_limits<double>::infinity();
         // Window i's own_hi is bit-for-bit window i + 1's own_lo, so no time
         // falls between owned slices.

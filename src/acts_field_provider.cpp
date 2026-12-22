@@ -71,29 +71,33 @@ SHiP::FieldMapMagnet spectrometerMagnet(phlex::configuration const& config) {
         auto const name = config.get_if_present<std::string>("magnet").value_or("Spectrometer");
         auto manifest =
             SHiP::findFieldMapFile(*placements, directories).and_then(SHiP::readPlacements);
-        if (!manifest)
+        if (!manifest) {
             throw std::runtime_error("acts_field_provider: " + manifest.error());
+        }
         auto& magnets = manifest->magnets;
         auto const it = std::ranges::find(magnets, name, &SHiP::FieldMapMagnet::name);
-        if (it == magnets.end())
+        if (it == magnets.end()) {
             throw std::invalid_argument("acts_field_provider: " + *placements + " has no magnet '" +
                                         name + "'");
+        }
         return std::move(*it);
     }
 
     // `file` names the map file (bare filenames are looked up in
     // $SHIPFIELD_ROOT/share/field/) and `map` the map inside it.
     auto const file = SHiP::findFieldMapFile(config.get<std::string>("file"), directories);
-    if (!file)
+    if (!file) {
         throw std::runtime_error("acts_field_provider: " + file.error());
+    }
     SHiP::FieldMapMagnet magnet;
     magnet.file = file->string();
     magnet.map = config.get<std::string>("map");
     // Maps are stored in their own frame; `translation` (mm) places the
     // map's origin in the global frame. Omitted means the origins coincide.
     if (auto const t = config.get_if_present<std::vector<double>>("translation")) {
-        if (t->size() != magnet.translation.size())
+        if (t->size() != magnet.translation.size()) {
             throw std::invalid_argument("acts_field_provider: translation needs 3 values (mm)");
+        }
         std::ranges::transform(*t, magnet.translation.begin(),
                                [](double v) { return v * SHiP::units::mm; });
     }

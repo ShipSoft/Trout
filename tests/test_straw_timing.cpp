@@ -102,11 +102,13 @@ void clashing_candidates_are_seeded() {
         double const sX =
             g.uniform(kWindow.own_lo - kHts - kF - 10.0, kWindow.own_hi + kHts + 10.0);
         std::array<double, 4> x{};
-        for (auto& h : x)
+        for (auto& h : x) {
             h = g.hit(sX);
+        }
         double const tX = *std::ranges::min_element(x);
-        if (!kWindow.owns(tX))
+        if (!kWindow.owns(tX)) {
             continue;
+        }
         ++owned;
 
         // Y reached the shared hit h too: h = sY + f + d.
@@ -118,10 +120,12 @@ void clashing_candidates_are_seeded() {
         check(seeds.contains(sX), where + "owned track's seed " + ns(sX) + " not seeded");
         check(seeds.contains(sY), where + "rival's seed " + ns(sY) + " (shared hit " + ns(h) +
                                       ", owned at " + ns(tX) + ") not seeded");
-        for (auto const t : x)
+        for (auto const t : x) {
             check(straws.contains(t), where + "owned track's hit " + ns(t) + " not read");
-        for (auto const t : y)
+        }
+        for (auto const t : y) {
             check(straws.contains(t), where + "rival's hit " + ns(t) + " not read");
+        }
     }
     check(owned > kTrials / 10,
           "generator produced too few owned tracks: " + std::to_string(owned));
@@ -174,7 +178,8 @@ void extreme_cases() {
 int main() {
     clashing_candidates_are_seeded();
     extreme_cases();
-    if (failures == 0)
+    if (failures == 0) {
         std::printf("test_straw_timing: all checks passed\n");
+    }
     return failures == 0 ? 0 : 1;
 }

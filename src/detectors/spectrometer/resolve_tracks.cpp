@@ -29,27 +29,33 @@ double chi2_per_ndf(SHiP::TrackFitResult const& f) {
 
 // Whether a ranks before b (see resolve_tracks.hpp).
 bool better(TrackCandidate const& a, TrackCandidate const& b) {
-    if (a.fit.fit_status != b.fit.fit_status)
+    if (a.fit.fit_status != b.fit.fit_status) {
         return a.fit.fit_status < b.fit.fit_status;  // 0 is success
+    }
     // More hits first. Today every candidate has exactly one hit per station
     // (4), so this never decides and the ranking is by chi2/ndf; it matters
     // once the CKF can pick up more than one hit per station.
-    if (a.hitIds.size() != b.hitIds.size())
+    if (a.hitIds.size() != b.hitIds.size()) {
         return a.hitIds.size() > b.hitIds.size();
-    if (double const ca = chi2_per_ndf(a.fit), cb = chi2_per_ndf(b.fit); ca != cb)
+    }
+    if (double const ca = chi2_per_ndf(a.fit), cb = chi2_per_ndf(b.fit); ca != cb) {
         return ca < cb;
+    }
     // Deterministic tie-breaks, so every window ranks the same candidates alike.
-    if (a.hitIds != b.hitIds)
+    if (a.hitIds != b.hitIds) {
         return a.hitIds < b.hitIds;
+    }
     // std::strong_order is IEEE totalOrder: unlike <, it orders NaN (and -0
     // before +0), so a fit with NaN parameters can't make the order cyclic,
     // which would be undefined behaviour in the sort and could rank the
     // same candidates differently in different windows.
     for (auto const& [x, y] :
          {std::pair{a.fit.q_over_p, b.fit.q_over_p}, std::pair{a.fit.phi, b.fit.phi},
-          std::pair{a.fit.theta, b.fit.theta}})
-        if (auto const c = std::strong_order(x, y); c != 0)
+          std::pair{a.fit.theta, b.fit.theta}}) {
+        if (auto const c = std::strong_order(x, y); c != 0) {
             return c < 0;
+        }
+    }
     return false;
 }
 
@@ -85,9 +91,11 @@ std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> con
     // hit's sharers are contiguous, best-ranked first. ~16 B per hit, i.e.
     // ~64 B per 4-hit candidate, freed on return.
     std::vector<HitRef> index;
-    for (std::size_t r = 0; r < order.size(); ++r)
-        for (auto const h : candidates[order[r]].hitIds)
+    for (std::size_t r = 0; r < order.size(); ++r) {
+        for (auto const h : candidates[order[r]].hitIds) {
             index.push_back({.hit = h, .rank = r});
+        }
+    }
     std::ranges::sort(index, [](HitRef const& x, HitRef const& y) {
         return std::tie(x.hit, x.rank) < std::tie(y.hit, y.rank);
     });
@@ -105,16 +113,19 @@ std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> con
         // fit_seed drops candidates under kMinHitsPerTrack, so the hitless
         // check never skips anything today; a hitless candidate isn't a
         // track, and the index couldn't see two of them as copies.
-        if (c.fit.fit_status != 0 || c.hitIds.empty() || !window.owns(c.ownTime))
+        if (c.fit.fit_status != 0 || c.hitIds.empty() || !window.owns(c.ownTime)) {
             continue;
+        }
         // One entry per (better-ranked candidate, hit it shares with c);
         // after sorting, each run is one rival and its length the number of
         // hits they share.
         rivals.clear();
-        for (auto const h : c.hitIds)
+        for (auto const h : c.hitIds) {
             for (auto it = std::ranges::lower_bound(index, h, {}, &HitRef::hit);
-                 it != index.end() && it->hit == h && it->rank < r; ++it)
+                 it != index.end() && it->hit == h && it->rank < r; ++it) {
                 rivals.push_back(it->rank);
+            }
+        }
         std::ranges::sort(rivals);
         bool outranked = false;
         for (auto i = rivals.begin(); i != rivals.end() && !outranked;) {
@@ -127,8 +138,9 @@ std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> con
                         (shared == c.hitIds.size() && b.hitIds.size() == c.hitIds.size());
             i = j;
         }
-        if (!outranked)
+        if (!outranked) {
             tracks.push_back(c.fit);
+        }
     }
     return tracks;
 }

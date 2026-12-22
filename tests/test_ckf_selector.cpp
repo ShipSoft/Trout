@@ -101,8 +101,9 @@ int select(std::vector<Hit> const& hits, double predTime, double allowedLo, doub
     check(!isOutlier, "select never flags an outlier");
     auto const first = result.value().first;
     auto const last = result.value().second;
-    if (first == last)
+    if (first == last) {
         return -1;
+    }
     check(last - first == 1, "select picks at most one hit");
     // The selector swaps its pick to the front; its source link says which.
     return static_cast<int>(first->getUncalibratedSourceLink().get<IndexSourceLink>().index());
@@ -171,7 +172,8 @@ int main() {
     only_hit_beyond_range();
     gate_and_bounds();
     nearest_wins();
-    if (failures == 0)
+    if (failures == 0) {
         std::puts("test_ckf_selector: all checks passed");
+    }
     return failures == 0 ? 0 : 1;
 }

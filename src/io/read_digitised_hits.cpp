@@ -142,8 +142,9 @@ class WindowedStream {
           served_(windowing.size(), false) {
         if (indexed_) {
             index_.reserve(n_entries_);
-            for (ROOT::NTupleSize_t i = 0; i < n_entries_; ++i)
+            for (ROOT::NTupleSize_t i = 0; i < n_entries_; ++i) {
                 index_.push_back(IndexEntry{time_view_(i), i});
+            }
             std::ranges::sort(index_, [](IndexEntry const& a, IndexEntry const& b) {
                 return std::tie(a.time, a.entry) < std::tie(b.time, b.entry);
             });
@@ -180,27 +181,31 @@ class WindowedStream {
         // order, and the same order a streamed window would have.
         std::vector<ROOT::NTupleSize_t> entries;
         entries.reserve(static_cast<std::size_t>(last - first));
-        for (auto it = first; it != last; ++it)
+        for (auto it = first; it != last; ++it) {
             entries.push_back(it->entry);
+        }
         std::ranges::sort(entries);
 
         auto out = empty_window();
         out.hits->reserve(entries.size());
-        for (auto const e : entries)
+        for (auto const e : entries) {
             out.hits->push_back(hit_view_(e));
-        if (out.ids)
+        }
+        if (out.ids) {
             out.ids->assign(entries.begin(), entries.end());
+        }
         return out;
     }
 
     Window from_stream(std::size_t i, double lo, double hi) {
         // The buffer may already be pruned past this window, so a repeat
         // would silently return only part of it (see SharedWindows).
-        if (served_[i])
+        if (served_[i]) {
             throw std::logic_error(std::format(
                 "read_digitised_hits: {} window {} requested twice; each product's provider "
                 "must ask for each window once",
                 name_, i));
+        }
         // Once per stream: if it happens it likely keeps happening, and the
         // first instance is what says the assumption above doesn't hold.
         if (i > first_unserved_ + kOutOfOrderWarnWindows && !warned_out_of_order_) {
@@ -217,14 +222,16 @@ class WindowedStream {
         for (auto const& e : buffer_) {
             if (e.time >= lo && e.time < hi) {
                 out.hits->push_back(e.hit);
-                if (out.ids)
+                if (out.ids) {
                     out.ids->push_back(e.entry);
+                }
             }
         }
 
         served_[i] = true;
-        while (first_unserved_ < served_.size() && served_[first_unserved_])
+        while (first_unserved_ < served_.size() && served_[first_unserved_]) {
             ++first_unserved_;
+        }
         if (first_unserved_ == served_.size()) {
             buffer_.clear();
         } else {
@@ -249,11 +256,12 @@ class WindowedStream {
             // Can't happen when the first pass chose streaming (it is the
             // scan's own test), but this is what guarantees no hit is
             // silently dropped.
-            if (SHiP::trout::time_lag(max_time_read_, t) > max_lag_)
+            if (SHiP::trout::time_lag(max_time_read_, t) > max_lag_) {
                 throw std::runtime_error(std::format(
                     "read_digitised_hits: {} entry {} at {} ns is {} ns earlier than one already "
                     "read, more than the {} ns the first pass measured (did the file change?)",
                     name_, next_, t, SHiP::trout::time_lag(max_time_read_, t), max_lag_));
+            }
             max_time_read_ = std::max(max_time_read_, t);
             buffer_.push_back(Entry{t, next_, hit_view_(next_)});
             ++next_;
@@ -345,21 +353,24 @@ class SharedWindows {
     template <auto Half>
     auto take(std::size_t i) {
         std::scoped_lock const lock{mutex_};
-        if (auto it = pending_.find(i); it != pending_.end()) {
+        if (auto const it = pending_.find(i); it != pending_.end()) {
             auto half = std::move(it->second.*Half);
             pending_.erase(it);
             // Only possible if one provider asked for the same window twice.
-            if (!half)
+            if (!half) {
                 throw std::logic_error(
                     std::format("read_digitised_hits: window {} of one product read twice", i));
+            }
             return half;
         }
-        if (!stream_)
+        if (!stream_) {
             stream_ = make_stream_(want_ids_);
+        }
         auto window = stream_->window(i);
         auto half = std::move(window.*Half);
-        if (want_hits_ && want_ids_)
+        if (want_hits_ && want_ids_) {
             pending_.emplace(i, std::move(window));
+        }
         return half;
     }
 
@@ -444,15 +455,17 @@ class DigitisedHitsSource final : public phlex::source {
                                            "straw_tubes_hits");
         offer_hits<SHiP::CaloHit>(bundles, selector, "calorimeter_hits");
         offer_hits<SHiP::TimeDetHit>(bundles, selector, "timing_detector_hits");
-        if (settings_.simulation)
+        if (settings_.simulation) {
             offer_hits<SHiP::SimHit>(bundles, selector, "sim_hits");
-        else
+        } else {
             reject_unread<SHiP::SimHit>(selector, "sim_hits", "`simulation: true`");
-        if (settings_.simulation && settings_.sim_particles)
+        }
+        if (settings_.simulation && settings_.sim_particles) {
             offer_hits<SHiP::SimParticle>(bundles, selector, "sim_particles");
-        else
+        } else {
             reject_unread<SHiP::SimParticle>(selector, "sim_particles",
                                              "`simulation: true` and `sim_particles: true`");
+        }
 
         return bundles;
     }
@@ -467,8 +480,9 @@ class DigitisedHitsSource final : public phlex::source {
                MakeFunction make_function) const {
         using namespace phlex::experimental;  // product_ptr, product_for
         auto spec = spec_for<Product>(suffix);
-        if (!matches(selector, spec))
+        if (!matches(selector, spec)) {
             return;
+        }
         bundles.push_back(phlex::provider_bundle{
             .provider_function = [f = make_function()](phlex::data_cell_index const& id)
                 -> product_ptr { return product_for(f(id)); },
@@ -502,11 +516,12 @@ class DigitisedHitsSource final : public phlex::source {
     template <typename Hit>
     void reject_unread(phlex::product_selector const& selector, std::string const& suffix,
                        char const* needs) const {
-        if (matches(selector, spec_for<std::shared_ptr<std::vector<Hit>>>(suffix)))
+        if (matches(selector, spec_for<std::shared_ptr<std::vector<Hit>>>(suffix))) {
             throw std::invalid_argument(std::format(
                 "read_digitised_hits: a node requires '{}', which is only read with {} in this "
                 "source's configuration (the rntuple_source block of the workflow)",
                 suffix, needs));
+        }
     }
 
     // The SharedWindows of `ntuple_name`, made on first use, so the hits and
@@ -535,7 +550,7 @@ class DigitisedHitsSource final : public phlex::source {
                     std::string const& ntuple_name) {
         offer<std::shared_ptr<std::vector<Hit>>>(
             bundles, selector, ntuple_name, phlex::concurrency::serial, [&, this] {
-                auto windows = shared_windows<Hit>(ntuple_name);
+                auto const windows = shared_windows<Hit>(ntuple_name);
                 windows->want_hits();
                 return [windows](phlex::data_cell_index const& id) {
                     return windows->hits(id.number());
@@ -550,7 +565,7 @@ class DigitisedHitsSource final : public phlex::source {
                        std::string const& suffix, std::string const& ntuple_name) {
         offer<std::shared_ptr<std::vector<std::uint64_t>>>(
             bundles, selector, suffix, phlex::concurrency::serial, [&, this] {
-                auto windows = shared_windows<Hit>(ntuple_name);
+                auto const windows = shared_windows<Hit>(ntuple_name);
                 windows->want_ids();
                 return [windows](phlex::data_cell_index const& id) {
                     return windows->ids(id.number());
@@ -583,10 +598,11 @@ PHLEX_REGISTER_SOURCE(s, config) {
     // Implicit providers must name a real stage ("CURRENT" is rejected), and
     // a source can't see the job's, so the workflow passes it.
     settings.stage = config.get<std::string>("stage");
-    if (settings.stage.empty() || settings.stage == "CURRENT")
+    if (settings.stage.empty() || settings.stage == "CURRENT") {
         throw std::invalid_argument(
             "read_digitised_hits: 'stage' must name the job's stage (e.g. 'reconstruction'); "
             "'CURRENT' is reserved");
+    }
     settings.simulation = config.get<bool>("simulation", false);
     // Off by default: aegir keeps every Geant4 particle, which can be orders
     // of magnitude more entries than all the hits together, and nothing in
@@ -594,8 +610,9 @@ PHLEX_REGISTER_SOURCE(s, config) {
     settings.sim_particles = settings.simulation && config.get<bool>("sim_particles", false);
     settings.step_ns = config.get<double>("step_ns", 2000.0);
     settings.max_lag_ns = config.get<double>("max_lag_ns", 1000.0);
-    if (!(settings.max_lag_ns >= 0.0))
+    if (!(settings.max_lag_ns >= 0.0)) {
         throw std::invalid_argument("read_digitised_hits: max_lag_ns must be >= 0");
+    }
 
     // Registered under the workflow's label for this source, which is what
     // the driver block's uses_sources names.
@@ -611,8 +628,9 @@ PHLEX_REGISTER_DRIVER(d, config) {
     // Optional cap, to process just the first part of the input.
     std::optional<std::size_t> max_windows;
     if (auto const cap = config.get_if_present<std::int64_t>("max_windows")) {
-        if (*cap < 1)
+        if (*cap < 1) {
             throw std::invalid_argument("read_digitised_hits: driver max_windows must be >= 1");
+        }
         max_windows = static_cast<std::size_t>(*cap);
     }
 
@@ -622,11 +640,12 @@ PHLEX_REGISTER_DRIVER(d, config) {
     return d.driver(
         phlex::fixed_hierarchy{std::vector<std::vector<std::string>>{{"job", layer}}},
         [layer, max_windows](phlex::data_cell_cursor job, DigitisedHitsSource const& input) {
-            if (input.layer() != layer)
+            if (input.layer() != layer) {
                 throw std::invalid_argument(std::format(
                     "read_digitised_hits: the driver emits '{}' data cells but its source "
                     "provides '{}'",
                     layer, input.layer()));
+            }
 
             std::size_t n_windows = input.windowing().size();
             spdlog::info("read_digitised_hits: driver emits {} '{}' data cells", n_windows, layer);
@@ -636,7 +655,8 @@ PHLEX_REGISTER_DRIVER(d, config) {
                     *max_windows, n_windows);
                 n_windows = *max_windows;
             }
-            for (std::size_t i = 0; i < n_windows; ++i)
+            for (std::size_t i = 0; i < n_windows; ++i) {
                 job.yield_child(layer, i);
+            }
         });
 }

@@ -53,13 +53,15 @@ PHLEX_REGISTER_ALGORITHMS(m, config) {
     auto const seedLayerName = std::string{"seed"};
     auto const seedLayer = phlex::experimental::identifier{seedLayerName};
     auto const maxSharedHits = config.get<int>("max_shared_hits", 1);
-    if (maxSharedHits < 0)
+    if (maxSharedHits < 0) {
         throw std::invalid_argument("spectrometer_tracking: max_shared_hits must be >= 0");
+    }
     auto const seedTimeCutNs = config.get<double>("seed_time_cut_ns", 5.0);
-    if (!(seedTimeCutNs > 0.0 && seedTimeCutNs <= SHiP::trout::kStrawHitTimeSelectionNs))
+    if (!(seedTimeCutNs > 0.0 && seedTimeCutNs <= SHiP::trout::kStrawHitTimeSelectionNs)) {
         throw std::invalid_argument(
             "spectrometer_tracking: seed_time_cut_ns must be > 0 and at most the CKF time gate "
             "(kStrawHitTimeSelectionNs, io/StrawTiming.hpp)");
+    }
 
     SHiP::trout::register_prepare_measurements(m, layer, seedTimeCutNs);
     SHiP::trout::register_generate_seeds(m, layer, seedLayerName);

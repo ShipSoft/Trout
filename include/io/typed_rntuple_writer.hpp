@@ -88,7 +88,7 @@ class TypedHitWriter {
         auto model = ROOT::RNTupleModel::CreateBare();
         model->MakeField<Hit>("hit");
 
-        std::scoped_lock lock{file_service_.mutex()};
+        std::scoped_lock const lock{file_service_.mutex()};
 
         writer_ = ROOT::RNTupleParallelWriter::Append(std::move(model), ntuple_name,
                                                       file_service_.file());
@@ -110,7 +110,7 @@ class TypedHitWriter {
         if (status.ShouldFlushCluster()) {
             state.context->FlushColumns();
 
-            std::scoped_lock lock{file_service_.mutex()};
+            std::scoped_lock const lock{file_service_.mutex()};
             state.context->FlushCluster();
         }
     }
@@ -156,10 +156,12 @@ class HitRNTupleWriter {
     // output without it has no RNTuple at all rather than an empty one.
     HitRNTupleWriter(std::string const& filename, bool isSim, bool simParticles)
         : file_service_{filename}, writers_{file_service_} {
-        if (isSim)
+        if (isSim) {
             sim_hits_.emplace(file_service_, "sim_hits");
-        if (isSim && simParticles)
+        }
+        if (isSim && simParticles) {
             sim_particles_.emplace(file_service_, "sim_particles");
+        }
     }
 
     // Bind a specific Hit instantiation at each phlex registration site,
@@ -178,17 +180,19 @@ class HitRNTupleWriter {
     // is guaranteed to hold a value whenever this is actually called.
     template <typename Hit>
     void write_sim(std::shared_ptr<std::vector<Hit>> const& hits) {
-        if (hits)
+        if (hits) {
             write_all(*hits, sim_writer<Hit>());
+        }
     }
 
    private:
     template <typename Hit>
     TypedHitWriter<Hit>& sim_writer() {
-        if constexpr (std::is_same_v<Hit, SHiP::SimHit>)
+        if constexpr (std::is_same_v<Hit, SHiP::SimHit>) {
             return *sim_hits_;
-        else
+        } else {
             return *sim_particles_;
+        }
     }
 
     template <typename Hit>

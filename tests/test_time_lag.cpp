@@ -118,8 +118,9 @@ void random_inputs() {
         std::vector<double> his;
         for (auto const x : times) {
             for (double h : {x, x + lag, x - lag}) {
-                for (int k = nudge(rng); k != 0; k += k > 0 ? -1 : 1)
+                for (int k = nudge(rng); k != 0; k += k > 0 ? -1 : 1) {
                     h = std::nextafter(h, k > 0 ? kInfinity : -kInfinity);
+                }
                 his.push_back(h);
             }
         }
@@ -135,7 +136,8 @@ int main() {
     rounding_at_the_limit();
     last_window();
     random_inputs();
-    if (failures == 0)
+    if (failures == 0) {
         std::puts("test_time_lag: all checks passed");
+    }
     return failures == 0 ? 0 : 1;
 }
