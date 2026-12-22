@@ -139,6 +139,14 @@ class ProvenanceOnClose {
         if (!job.pot && !limited) {
             job.pot = SHiP::io::sum_counts(parents).pot;
         }
+        // The driver's window count does not reach this module, so a complete
+        // input of exactly max_windows windows lands here too.
+        if (!job.pot && limited) {
+            spdlog::warn(
+                "rec_output_module: the job reached max_windows ({}), so the inputs' PoT is "
+                "not recorded; set pot in the configuration if the input was complete",
+                *config_.max_windows);
+        }
 
         job.n_events_processed = cells;
         job.n_events_written = cells;
