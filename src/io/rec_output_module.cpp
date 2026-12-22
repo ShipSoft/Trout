@@ -69,7 +69,9 @@ class RecOutputWriter {
    public:
     RecOutputWriter(std::string const& filename, bool isSim, bool simParticles,
                     ProvenanceConfig provenance)
-        : provenance_{filename, std::move(provenance)}, writer_{filename, isSim, simParticles} {}
+        : provenance_{filename, std::move(provenance)}, writer_{filename, isSim, simParticles} {
+        provenance_.arm();
+    }
 
     template <typename Hit>
     void write(std::vector<Hit> const& hits) {

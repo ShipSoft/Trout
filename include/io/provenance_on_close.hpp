@@ -72,6 +72,13 @@ inline std::map<std::string, std::uint64_t> configured_seeds(std::string const& 
                     name += '.';
                     name += key;
                 }
+                // The record holds unsigned seeds; leave a negative one out
+                // rather than lose the whole record.
+                if (member.value().is_int64() && member.value().get_int64() < 0) {
+                    spdlog::warn("rec_output_module: seed {} = {} is negative, not recorded", name,
+                                 member.value().get_int64());
+                    continue;
+                }
                 seeds.emplace(std::move(name), member.value().to_number<std::uint64_t>());
             }
         }
@@ -95,7 +102,14 @@ class ProvenanceOnClose {
 
     void count_cell() { cells_.fetch_add(1, std::memory_order_relaxed); }
 
+    // Call once the output file is set up. Until then the destructor writes
+    // nothing: a writer that failed to set up must not get a record.
+    void arm() { armed_ = true; }
+
     ~ProvenanceOnClose() noexcept {
+        if (!armed_) {
+            return;
+        }
         try {
             write();
         } catch (std::exception const& e) {
@@ -158,6 +172,7 @@ class ProvenanceOnClose {
     std::string filename_;
     ProvenanceConfig config_;
     std::atomic<std::uint64_t> cells_{0};
+    bool armed_{false};
 };
 
 }  // namespace SHiP::trout

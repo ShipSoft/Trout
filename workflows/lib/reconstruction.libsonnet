@@ -46,6 +46,9 @@ function(params)
     histo_file: null,
     // Include the per-subdetector placeholder reconstruction modules.
     full_reco: true,
+    // PoT the output corresponds to, recorded in its provenance. null takes
+    // the inputs' PoT, except when the job stops at max_windows.
+    pot: null,
   } + params;
   local stage = 'reconstruction';
   local workflow = {
@@ -105,16 +108,20 @@ function(params)
       } else {}
     ),
   };
-  // The output module records the job in the file's provenance: the whole
-  // configuration (run_info), the input, whose own provenance it copies, the
-  // geometry database it reconstructed with, and max_windows, since a job that
-  // stops there does not correspond to the whole input's PoT.
+  // The output module records the job in the file's provenance: the
+  // configuration built here (run_info; it is serialised before this function
+  // returns, so modules or resources a caller adds or changes afterwards are
+  // not in it), the input, whose own provenance it copies, the geometry
+  // database it reconstructed with, and max_windows, since a job that stops
+  // there does not correspond to the whole input's PoT.
   workflow + {
     modules+: {
       rec_output+: {
         run_info: std.manifestJsonMinified(workflow),
         input_files: [p.input_file],
         external_files: { geometry: p.db_file },
-      } + (if p.max_windows != null then { max_windows: p.max_windows } else {}),
+        [if p.max_windows != null then 'max_windows']: p.max_windows,
+        [if p.pot != null then 'pot']: p.pot,
+      },
     },
   }
