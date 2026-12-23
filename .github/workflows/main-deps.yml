@@ -28,7 +28,6 @@ jobs:
           - { name: ship-random, packages: '["ship-random"]' }
           - { name: data-model, packages: '["shipdatamodel"]' }
           - { name: Geometry, packages: '["shipgeometry"]' }
-          - { name: geometry_service, packages: '["geometry-service-*"]' }
           - { name: field_service, packages: '["field-service-*"]' }
     uses: ShipSoft/.github/.github/workflows/pixi-main-deps.yml@main
     with:

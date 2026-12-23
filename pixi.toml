@@ -18,8 +18,6 @@ rattler-build = ">=0.35"
 # The smoke test's database needs the tracker stations that shipgeometry
 # publishes from 0.4.0 on.
 shipgeometry = ">=0.4"
-# The core package only (resolveGeometryDbPath): no Geant4.
-geometry-service-core = ">=0.7,<0.8"
 # SHiPFieldService accepts only the requested minor in find_package
 # (SameMinorVersion), so keep these in step with find_package(SHiPFieldService
 # 0.6.1) in CMakeLists.txt.
