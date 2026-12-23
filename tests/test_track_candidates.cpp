@@ -17,7 +17,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <limits>
-#include <string>
+#include <print>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -31,18 +32,21 @@ using SHiP::trout::kStrawMaxFlightNs;
 using SHiP::trout::make_track_candidate;
 using SHiP::trout::seed_hit_time_range;
 using Measurement = SHiP::trout::SpectrometerMeasurements::Measurement;
-using Index = ActsExamples::Index;
+using ActsExamples::Index;
 
 constexpr double kNs = Acts::UnitConstants::ns;
 
-int failures = 0;
+// Counts failed checks; each test is handed the one main owns.
+struct Checker {
+    int failures = 0;
 
-void check(bool ok, std::string const& what) {
-    if (!ok) {
-        ++failures;
-        std::fprintf(stderr, "FAIL: %s\n", what.c_str());
+    void operator()(bool ok, std::string_view what) {
+        if (!ok) {
+            ++failures;
+            std::println(stderr, "FAIL: {}", what);
+        }
     }
-}
+};
 
 // A measurement with a time [ns] and an id. The functions read nothing else.
 Measurement hit(double timeNs, std::uint64_t id) {
@@ -63,7 +67,7 @@ SHiP::TrackFitResult goodFit() {
     return fit;
 }
 
-void test_the_seed_time_range() {
+void test_the_seed_time_range(Checker& check) {
     auto const range = seed_hit_time_range(5000.0 * kNs);
     check(range.lo == (5000.0 - kStrawHitTimeSelectionNs) * kNs,
           "the range starts one time selection before the seed");
@@ -74,7 +78,7 @@ void test_the_seed_time_range() {
           "times beyond the ends are not");
 }
 
-void test_which_candidates_are_refitted() {
+void test_which_candidates_are_refitted(Checker& check) {
     std::vector<Measurement> const meas{hit(100., 1), hit(110., 2), hit(120., 3),
                                         hit(130., 4), hit(140., 5), hit(900., 6)};
     HitTimeRange const allowed{.lo = 100.0 * kNs, .hi = 140.0 * kNs};
@@ -103,7 +107,7 @@ void test_which_candidates_are_refitted() {
           "too few hits is reported before a hit outside the range");
 }
 
-void test_a_candidate_carries_its_sorted_hit_ids_and_earliest_time() {
+void test_a_candidate_carries_its_sorted_hit_ids_and_earliest_time(Checker& check) {
     std::vector<Measurement> const meas{hit(130., 40), hit(110., 7), hit(120., 99), hit(140., 3)};
     std::vector<Index> const hits{0, 1, 2, 3};
 
@@ -114,7 +118,7 @@ void test_a_candidate_carries_its_sorted_hit_ids_and_earliest_time() {
           "a finite fit is passed on unchanged");
 }
 
-void test_a_non_finite_fit_is_a_failed_fit() {
+void test_a_non_finite_fit_is_a_failed_fit(Checker& check) {
     std::vector<Measurement> const meas{hit(100., 1), hit(110., 2), hit(120., 3), hit(130., 4)};
     std::vector<Index> const hits{0, 1, 2, 3};
     double const nan = std::numeric_limits<double>::quiet_NaN();
@@ -142,12 +146,13 @@ void test_a_non_finite_fit_is_a_failed_fit() {
 }  // namespace
 
 int main() {
-    test_the_seed_time_range();
-    test_which_candidates_are_refitted();
-    test_a_candidate_carries_its_sorted_hit_ids_and_earliest_time();
-    test_a_non_finite_fit_is_a_failed_fit();
-    if (failures != 0) {
-        std::fprintf(stderr, "%d check(s) failed\n", failures);
+    Checker check;
+    test_the_seed_time_range(check);
+    test_which_candidates_are_refitted(check);
+    test_a_candidate_carries_its_sorted_hit_ids_and_earliest_time(check);
+    test_a_non_finite_fit_is_a_failed_fit(check);
+    if (check.failures != 0) {
+        std::println(stderr, "{} check(s) failed", check.failures);
         return 1;
     }
     std::puts("track_candidates: all checks passed");
