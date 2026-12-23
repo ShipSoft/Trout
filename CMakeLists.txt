@@ -32,8 +32,6 @@ else()
 endif()
 
 # Dependencies
-# The core component only, for resolveGeometryDbPath: no GeoModel or Geant4.
-find_package(SHiPGeometryService 0.7...<0.8 CONFIG REQUIRED)
 find_package(SHiPDataModel 0.7 REQUIRED)
 find_package(SHiPFieldService 0.6.1 REQUIRED COMPONENTS MapIO ActsAdapter)
 # PluginGeoModel reads the tracker stations published in the geometry .db.
@@ -83,11 +81,7 @@ target_link_libraries(
 add_library(acts_geometry_provider MODULE src/acts_geometry_provider.cpp)
 target_link_libraries(
     acts_geometry_provider
-    PRIVATE
-        phlex::resource
-        SHiP::GeometryService
-        Acts::Core
-        Acts::PluginGeoModel
+    PRIVATE phlex::resource Acts::Core Acts::PluginGeoModel
 )
 target_include_directories(
     acts_geometry_provider

@@ -52,7 +52,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/debugpy-1.8.22-py314hf3b331d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-5.0.1-h19c2612_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-5.0.1.80-hf414acd_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-devel-5.0.1.100-h2fbfb1f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/elfutils-0.197-h499e081_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/epoxy-1.5.10-h7cc23a3_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-3.5.3-h4dbf13b_0.conda
@@ -362,7 +361,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/geometry-service-core-0.7.0-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -405,7 +403,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/debugpy-1.8.22-py314h8ac86d4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-5.0.1-hbf0d46f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-5.0.1.100-h9a8c16c_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-devel-5.0.1.100-h1afb6ea_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/elfutils-0.197-h589ae21_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/epoxy-1.5.10-h5bc82ec_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-3.5.3-h45ce4d5_0.conda
@@ -715,7 +712,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/geometry-service-core-0.7.0-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -764,7 +760,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/debugpy-1.8.22-py314hf3b331d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-5.0.1-h19c2612_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-5.0.1.80-hf414acd_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-devel-5.0.1.100-h2fbfb1f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/epoxy-1.5.10-h7cc23a3_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-3.5.3-h4dbf13b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-devel-3.5.3-ha5848a8_0.conda
@@ -1068,7 +1063,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/geometry-service-core-0.7.0-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -1111,7 +1105,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/debugpy-1.8.22-py314h8ac86d4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-5.0.1-hbf0d46f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-5.0.1.100-h9a8c16c_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-devel-5.0.1.100-h1afb6ea_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/epoxy-1.5.10-h5bc82ec_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-3.5.3-h45ce4d5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-devel-3.5.3-hbce2b01_0.conda
@@ -1415,7 +1408,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/geometry-service-core-0.7.0-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -1464,7 +1456,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/debugpy-1.8.22-py314hf3b331d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-5.0.1-h19c2612_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-5.0.1.80-hf414acd_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-devel-5.0.1.100-h2fbfb1f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/epoxy-1.5.10-h7cc23a3_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-3.5.3-h4dbf13b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-devel-3.5.3-ha5848a8_0.conda
@@ -1764,7 +1755,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/geometry-service-core-0.7.0-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -1807,7 +1797,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/debugpy-1.8.22-py314h8ac86d4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-5.0.1-hbf0d46f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-5.0.1.100-h9a8c16c_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-devel-5.0.1.100-h1afb6ea_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/epoxy-1.5.10-h5bc82ec_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-3.5.3-h45ce4d5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-devel-3.5.3-hbce2b01_0.conda
@@ -2107,7 +2096,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/geometry-service-core-0.7.0-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -2156,7 +2144,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/debugpy-1.8.22-py314hf3b331d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-5.0.1-h19c2612_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-5.0.1.80-hf414acd_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-devel-5.0.1.100-h2fbfb1f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/epoxy-1.5.10-h7cc23a3_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-3.5.3-h4dbf13b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-devel-3.5.3-ha5848a8_0.conda
@@ -2458,7 +2445,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/geometry-service-core-0.7.0-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -2501,7 +2487,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/debugpy-1.8.22-py314h8ac86d4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-5.0.1-hbf0d46f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-5.0.1.100-h9a8c16c_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-devel-5.0.1.100-h1afb6ea_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/epoxy-1.5.10-h5bc82ec_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-3.5.3-h45ce4d5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-devel-3.5.3-hbce2b01_0.conda
@@ -2803,7 +2788,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/geometry-service-core-0.7.0-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -2852,7 +2836,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/debugpy-1.8.22-py314hf3b331d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-5.0.1-h19c2612_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-5.0.1.80-hf414acd_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-devel-5.0.1.100-h2fbfb1f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/epoxy-1.5.10-h7cc23a3_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-3.5.3-h4dbf13b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-devel-3.5.3-ha5848a8_0.conda
@@ -3154,7 +3137,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/geometry-service-core-0.7.0-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -3197,7 +3179,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/debugpy-1.8.22-py314h8ac86d4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-5.0.1-hbf0d46f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-5.0.1.100-h9a8c16c_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-devel-5.0.1.100-h1afb6ea_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/epoxy-1.5.10-h5bc82ec_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-3.5.3-h45ce4d5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-devel-3.5.3-hbce2b01_0.conda
@@ -3499,7 +3480,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/geometry-service-core-0.7.0-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -3552,7 +3532,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/debugpy-1.8.22-py314hf3b331d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-5.0.1-h19c2612_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-5.0.1.80-hf414acd_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-devel-5.0.1.100-h2fbfb1f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/epoxy-1.5.10-h7cc23a3_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-3.5.3-h4dbf13b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fastjet-cxx-devel-3.5.3-ha5848a8_0.conda
@@ -3858,7 +3837,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-core-0.6.1-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-mapio-0.6.1-h6d5a8d1_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/field-service-tools-0.6.1-h1cbadff_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-64/geometry-service-core-0.7.0-h054f974_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/phlex-0.4.3-np2py314hf358981_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-64/root-6.42.00-py314h3cfba22_1.conda
@@ -3905,7 +3883,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/debugpy-1.8.22-py314h8ac86d4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-5.0.1-hbf0d46f_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-5.0.1.100-h9a8c16c_3.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-devel-5.0.1.100-h1afb6ea_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/epoxy-1.5.10-h5bc82ec_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-3.5.3-h45ce4d5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/fastjet-cxx-devel-3.5.3-hbce2b01_0.conda
@@ -4211,7 +4188,6 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-core-0.6.1-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-mapio-0.6.1-hc935666_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/field-service-tools-0.6.1-h298fa52_0.conda
-      - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/geometry-service-core-0.7.0-h1e6e18b_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/phlex-0.4.3-np2py314ha034b51_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/root-6.42.00-py314hc28bdfa_1.conda
@@ -4815,22 +4791,6 @@ packages:
   purls: []
   run_exports: {}
   size: 13466
-  timestamp: 1788951264833
-- conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-abi-devel-5.0.1.100-h2fbfb1f_3.conda
-  sha256: 88f00e4a9ebc12c1e50ff01b4cb222e849fdf441f6c66ea21f1d342a7418f052
-  md5: 92580ea494143fba52f47ef3e726fdbc
-  depends:
-  - eigen >=5.0.1,<5.0.2.0a0
-  - eigen-abi >=5.0.1.80,<5.0.1.81.0a0
-  constrains:
-  - x86_64-microarch-level >=1,<3
-  license: MPL-2.0
-  license_family: MOZILLA
-  purls: []
-  run_exports:
-    weak:
-    - eigen-abi >=5.0.1.80,<5.0.1.81.0a0
-  size: 14683
   timestamp: 1788951264833
 - conda: https://conda.anaconda.org/conda-forge/linux-64/elfutils-0.197-h499e081_1.conda
   sha256: 3fe45b987ed20b4345d750454d6369c7128656b037deab70b9860910d287e6fc
@@ -8704,20 +8664,6 @@ packages:
   purls: []
   run_exports: {}
   size: 13465
-  timestamp: 1788951263297
-- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/eigen-abi-devel-5.0.1.100-h1afb6ea_3.conda
-  sha256: 36e969c0147056968b5ca3458ad1f61110845d583060f730008c7d3280386eb0
-  md5: 9b59a68d3e57b2946af2c853104ca6c1
-  depends:
-  - eigen >=5.0.1,<5.0.2.0a0
-  - eigen-abi >=5.0.1.100,<5.0.1.101.0a0
-  license: MPL-2.0
-  license_family: MOZILLA
-  purls: []
-  run_exports:
-    weak:
-    - eigen-abi >=5.0.1.100,<5.0.1.101.0a0
-  size: 14651
   timestamp: 1788951263297
 - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/elfutils-0.197-h589ae21_1.conda
   sha256: 30c787b8d210948954c4c2015095579ec0e62f102b3979a16a352dd6d81e7a79
@@ -14053,23 +13999,6 @@ packages:
   run_exports: {}
   size: 217267
   timestamp: 1797863008137
-- conda: https://prefix.dev/ship-experiment/stable/linux-64/geometry-service-core-0.7.0-h054f974_0.conda
-  sha256: 1e0235ee94412967dfc006e3e53d9c8aa93b9cf2a49ee9645706485da642558f
-  md5: 77711ad8919627d70d0b4fc341c7036e
-  depends:
-  - geomodel-core
-  - eigen-abi-devel
-  - __glibc >=2.17,<3.0.a0
-  - libstdcxx >=15
-  - libgcc >=15
-  - geomodel-core >=6.34.0,<6.35.0a0
-  - eigen-abi >=5.0.1.80,<5.0.1.81.0a0
-  license: LGPL-3.0-or-later
-  run_exports:
-    weak:
-    - geometry-service-core >=0.7.0,<0.8.0a0
-  size: 53405
-  timestamp: 1797965710384
 - conda: https://prefix.dev/ship-experiment/stable/linux-64/mp-units-2.5.0-h1c7f545_6.conda
   sha256: 3584db6d2b6915d6f62f1c650b2a715a42e2c7bb4182e33a76c466fde973481b
   md5: 7d55cc938f73aa89ce2cbb8bdcfa5fe2
@@ -14321,22 +14250,6 @@ packages:
   run_exports: {}
   size: 222418
   timestamp: 1797862888244
-- conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/geometry-service-core-0.7.0-h1e6e18b_0.conda
-  sha256: 02690cb03496222b231cd45eb8084e4c7a11b59c246d733cfde953cf4691d382
-  md5: c9188c9b2fa98a28367630044bf0257e
-  depends:
-  - geomodel-core
-  - eigen-abi-devel
-  - libstdcxx >=15
-  - libgcc >=15
-  - geomodel-core >=6.34.0,<6.35.0a0
-  - eigen-abi >=5.0.1.100,<5.0.1.101.0a0
-  license: LGPL-3.0-or-later
-  run_exports:
-    weak:
-    - geometry-service-core >=0.7.0,<0.8.0a0
-  size: 54500
-  timestamp: 1797965697804
 - conda: https://prefix.dev/ship-experiment/stable/linux-aarch64/mp-units-2.5.0-h300e7cd_6.conda
   sha256: 6a57eacd4aca45796205bfa07770643d2c695a03a9e79f4f64af64f199546b55
   md5: e8b2b45ce8bc22184a624efabfd0f5c8
