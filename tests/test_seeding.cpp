@@ -12,6 +12,7 @@
 #include <Acts/Definitions/Algebra.hpp>
 #include <Acts/Definitions/Units.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -19,6 +20,7 @@
 #include <print>
 #include <random>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -156,26 +158,37 @@ void test_the_range_search_finds_every_pair(Checker& check) {
     }
     TimeRange const range{.lo = 50.0, .hi = 350.0};
 
-    std::size_t expected = 0;
+    // Visit the station-2 hits in the order find_seeds documents: by time,
+    // then by index.
+    std::vector<std::pair<double, Index>> s2_sorted;
+    for (auto const i2 : s2) {
+        s2_sorted.emplace_back(meas[i2].time, i2);
+    }
+    std::ranges::sort(s2_sorted);
+
+    std::vector<SeedHitPair> expected;
     for (auto const i1 : s1) {
         double const t1 = meas[i1].time / Acts::UnitConstants::ns;
         if (!range.contains(t1)) {
             continue;
         }
-        for (auto const i2 : s2) {
+        for (auto const& [t2, i2] : s2_sorted) {
             Acts::Vector3 const delta = meas[i2].global - meas[i1].global;
-            double const beyond = std::abs(((meas[i2].time - meas[i1].time) - delta.norm()) /
+            double const beyond = std::abs(((t2 - meas[i1].time) - delta.norm()) /
                                            Acts::UnitConstants::ns);
             if (beyond <= kCutNs && delta.normalized().z() >= kMinForwardCosine) {
-                ++expected;
+                expected.push_back(SeedHitPair{.idx0 = i1, .idx1 = i2});
             }
         }
     }
 
     auto const seeds = find_seeds(meas, s1, s2, range, kCutNs);
-    check(expected > 10, "the random sample has seeds to find (" + std::to_string(expected) + ")");
-    check(seeds.size() == expected, "the range search finds " + std::to_string(seeds.size()) +
-                                        " seeds, every pair gives " + std::to_string(expected));
+    check(expected.size() > 10,
+          "the random sample has seeds to find (" + std::to_string(expected.size()) + ")");
+    check(seeds.size() == expected.size(),
+          "the range search finds " + std::to_string(seeds.size()) + " seeds, every pair gives " +
+              std::to_string(expected.size()));
+    check(seeds == expected, "the range search finds the same pairs as every pair, in order");
     // A partner can't be further than the maximum flight time plus the cut away.
     for (auto const& seed : seeds) {
         double const dt = (meas[seed.idx1].time - meas[seed.idx0].time) / Acts::UnitConstants::ns;
