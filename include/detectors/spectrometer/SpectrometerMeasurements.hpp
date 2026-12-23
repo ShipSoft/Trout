@@ -42,6 +42,27 @@
 
 namespace SHiP::trout {
 
+// What happened to the straw-tube hits of a window, or of a whole job, when
+// they were turned into measurements. Summed over the job and reported once,
+// so that no hit is left out without being accounted for.
+struct MeasurementDiagnostics {
+    std::uint64_t hits{0};         // Straw-tube hits looked at.
+    std::uint64_t no_station{0};   // Hits with no station surface within the z window.
+    std::uint64_t off_surface{0};  // Hits that could not be put on their station's surface.
+
+    bool operator==(MeasurementDiagnostics const&) const = default;
+
+    MeasurementDiagnostics& operator+=(MeasurementDiagnostics const& other) noexcept {
+        hits += other.hits;
+        no_station += other.no_station;
+        off_surface += other.off_surface;
+        return *this;
+    }
+
+    // Number of hits that are not among the measurements.
+    [[nodiscard]] std::uint64_t dropped() const noexcept { return no_station + off_surface; }
+};
+
 class SpectrometerMeasurements {
    public:
     struct Measurement {
@@ -73,6 +94,7 @@ class SpectrometerMeasurements {
         if (hitIds.size() != hits.size()) {
             throw std::invalid_argument("SpectrometerMeasurements: need one id per hit");
         }
+        m_diagnostics.hits = hits.size();
         double const zWindow = zWindowMm * Acts::UnitConstants::mm;
         std::vector<std::pair<const Acts::Surface*, double>> stationSurfaces;
         geometry.visitSurfaces(
@@ -94,10 +116,12 @@ class SpectrometerMeasurements {
                 }
             }
             if (!best) {
+                ++m_diagnostics.no_station;
                 continue;  // no station within window — drop the hit
             }
             auto locRes = best->globalToLocal(gctx, global, Acts::Vector3::UnitZ(), zWindow);
             if (!locRes.ok()) {
+                ++m_diagnostics.off_surface;
                 continue;
             }
             double const time = hit.time * Acts::UnitConstants::ns;
@@ -117,6 +141,8 @@ class SpectrometerMeasurements {
     }
 
     const std::vector<Measurement>& measurements() const { return m_measurements; }
+    // How many of the hits became measurements, and why the others did not.
+    const MeasurementDiagnostics& diagnostics() const { return m_diagnostics; }
 
     const ActsExamples::GeometryIdMultiset<IndexSourceLink>& sourceLinks() const {
         return m_sourceLinks;
@@ -162,6 +188,7 @@ class SpectrometerMeasurements {
    private:
     std::vector<Measurement> m_measurements;
     ActsExamples::GeometryIdMultiset<IndexSourceLink> m_sourceLinks;
+    MeasurementDiagnostics m_diagnostics;
 };
 
 // The CKF's measurement selector: on each surface, of the hits within
