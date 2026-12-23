@@ -8,21 +8,14 @@
 #include "PhlexModuleProxy.hpp"
 #include "WindowContext.hpp"
 #include "phlex/core/product_selector.hpp"
+#include "seeding.hpp"
 
 #include <string>
 
 namespace SHiP::trout {
 
-// generate_seeds' per-child output, a single seed's identity: two hit
-// indices into WindowContext::measurements (one at station 1, one at station
-// 2). fit_seed takes it together with the window's WindowContext and rebuilds
-// the actual BoundTrackParameters via makeSeedFromHitPair.
-struct SeedHitPair {
-    ActsExamples::Index idx0{0};
-    ActsExamples::Index idx1{0};
-};
-
-// generate_seeds (window layer, unfold): pairs each station-1 hit in the seed
+// generate_seeds (window layer, unfold): finds the window's seeds with
+// find_seeds (seeding.hpp), which pairs each station-1 hit in the seed
 // range with the station-2 hits close enough in time (sorted by time, so a
 // range search, not every pair), applies a time-coincidence cut
 // (seed_time_cut_ns, via WindowContext::seedTimeCut) and a forward-direction

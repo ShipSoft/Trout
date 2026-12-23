@@ -113,6 +113,25 @@ target_link_libraries(passthrough PRIVATE phlex::module SHiP::DataModel)
 add_library(ip_selector MODULE src/ip_selector.cpp)
 target_link_libraries(ip_selector PRIVATE phlex::module SHiP::DataModel)
 
+# The parts of the spectrometer tracking that need neither phlex nor a
+# tracking geometry: free functions on a window's measurements. An object
+# library, so its objects are compiled once and linked straight into the
+# plugin and the unit tests. Built position independent for the plugin.
+add_library(
+    trout_tracking
+    OBJECT
+    src/detectors/spectrometer/seeding.cpp
+    include/detectors/spectrometer/seeding.hpp
+    src/detectors/spectrometer/track_candidates.cpp
+    include/detectors/spectrometer/track_candidates.hpp
+)
+set_target_properties(trout_tracking PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(
+    trout_tracking
+    PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+target_link_libraries(trout_tracking PUBLIC SHiP::DataModel Acts::Core)
+
 # Pattern recognition + track finding, split into phlex-native
 # prepare/unfold/fit stages so per-seed fitting is parallelized by the
 # framework. One file per pipeline stage — spectrometer_tracking.cpp just
@@ -148,6 +167,7 @@ target_link_libraries(
     spectrometer_tracking
     PRIVATE
         phlex::module
+        trout_tracking
         SHiP::DataModel
         Acts::Core
         SHiP::GeometryService
@@ -294,6 +314,16 @@ target_include_directories(
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 add_test(NAME time_lag COMMAND test_time_lag)
+
+# Seeding and the checks on CKF candidates: free functions on hand-made
+# measurements, so no phlex and no tracking geometry.
+add_executable(test_seeding tests/test_seeding.cpp)
+target_link_libraries(test_seeding PRIVATE trout_tracking)
+add_test(NAME seeding COMMAND test_seeding)
+
+add_executable(test_track_candidates tests/test_track_candidates.cpp)
+target_link_libraries(test_track_candidates PRIVATE trout_tracking)
+add_test(NAME track_candidates COMMAND test_track_candidates)
 
 # Install
 include(GNUInstallDirs)
