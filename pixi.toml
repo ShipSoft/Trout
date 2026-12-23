@@ -35,7 +35,8 @@ field-service-tools = ">=0.6.1,<0.7"
 # workflows/lib/reconstruction.libsonnet.
 ship-field-maps = ">=0.1"
 acts-core = "48.*"
-phlex = ">=0.4.1"
+# phlex 0.5 changed the API Trout uses; lift the cap once it is ported.
+phlex = ">=0.4.1,<0.5"
 root = ">=6.36"
 random123 = "*"
 # SHiP::random::PhiloxRng, for make_test_input.
