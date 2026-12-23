@@ -16,8 +16,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <print>
 #include <random>
-#include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -27,21 +28,24 @@ using SHiP::trout::kMinForwardCosine;
 using SHiP::trout::SeedHitPair;
 using SHiP::trout::TimeRange;
 using Measurement = SHiP::trout::SpectrometerMeasurements::Measurement;
-using Index = ActsExamples::Index;
+using ActsExamples::Index;
 
 constexpr double kCutNs = 5.0;
 constexpr TimeRange kAnyTime{.lo = -1e12, .hi = 1e12};
 // Station 1 at z = 0 and station 2 three metres downstream.
 constexpr double kStation2Z = 3000.0;
 
-int failures = 0;
+// Counts failed checks; each test is handed the one main owns.
+struct Checker {
+    int failures = 0;
 
-void check(bool ok, std::string const& what) {
-    if (!ok) {
-        ++failures;
-        std::fprintf(stderr, "FAIL: %s\n", what.c_str());
+    void operator()(bool ok, std::string_view what) {
+        if (!ok) {
+            ++failures;
+            std::println(stderr, "FAIL: {}", what);
+        }
     }
-}
+};
 
 // A measurement at (x, y, z) [mm] and time [ns]. Seeding reads nothing else.
 Measurement hit(double x, double y, double z, double timeNs) {
@@ -64,7 +68,7 @@ Measurement partner(Measurement const& first, double x, double y, double lateNs)
     return second;
 }
 
-void test_a_coincident_forward_pair_is_a_seed() {
+void test_a_coincident_forward_pair_is_a_seed(Checker& check) {
     std::vector<Measurement> meas{hit(0., 0., 0., 100.)};
     meas.push_back(partner(meas[0], 50., -20., 0.0));
     std::vector<Index> const s1{0};
@@ -76,7 +80,7 @@ void test_a_coincident_forward_pair_is_a_seed() {
     check(find_seeds(meas, s1, {}, kAnyTime, kCutNs).empty(), "no station-2 hits, no seeds");
 }
 
-void test_the_time_cut_is_on_the_time_beyond_the_flight() {
+void test_the_time_cut_is_on_the_time_beyond_the_flight(Checker& check) {
     std::vector<Measurement> meas{hit(0., 0., 0., 100.)};
     meas.push_back(partner(meas[0], 0., 0., 4.0));   // 1
     meas.push_back(partner(meas[0], 0., 0., -4.0));  // 2
@@ -93,7 +97,7 @@ void test_the_time_cut_is_on_the_time_beyond_the_flight() {
     check(find_seeds(meas, s1, s2, kAnyTime, 7.0).size() == 4, "a wider cut accepts all four");
 }
 
-void test_only_forward_pairs_are_seeds() {
+void test_only_forward_pairs_are_seeds(Checker& check) {
     std::vector<Measurement> meas{hit(0., 0., 0., 100.)};
     // cos = 3000 / hypot(1000, 3000) = 0.949 and 3000 / hypot(2000, 3000) = 0.832.
     meas.push_back(partner(meas[0], 1000., 0., 0.0));
@@ -108,7 +112,7 @@ void test_only_forward_pairs_are_seeds() {
     check(seeds == std::vector{SeedHitPair{.idx0 = 0, .idx1 = 1}}, "only the forward pair seeds");
 }
 
-void test_only_station_1_hits_in_the_seed_range_are_seeded() {
+void test_only_station_1_hits_in_the_seed_range_are_seeded(Checker& check) {
     // Far enough apart in time that each station-1 hit pairs with its own partner only.
     std::vector<Measurement> meas{hit(0., 0., 0., 1000.), hit(0., 0., 0., 1500.),
                                   hit(0., 0., 0., 2000.), hit(0., 0., 0., 500.)};
@@ -128,7 +132,9 @@ void test_only_station_1_hits_in_the_seed_range_are_seeded() {
 
 // The range search over time-sorted station-2 hits must find exactly the
 // pairs a search over every pair finds.
-void test_the_range_search_finds_every_pair() {
+void test_the_range_search_finds_every_pair(Checker& check) {
+    // Fixed seed, so a failure reproduces.
+    // NOLINTNEXTLINE(bugprone-random-generator-seed,cert-msc32-c,cert-msc51-cpp)
     std::mt19937 rng{12345};
     std::uniform_real_distribution<double> position{-1500.0, 1500.0};
     std::uniform_real_distribution<double> time{0.0, 400.0};
@@ -181,13 +187,14 @@ void test_the_range_search_finds_every_pair() {
 }  // namespace
 
 int main() {
-    test_a_coincident_forward_pair_is_a_seed();
-    test_the_time_cut_is_on_the_time_beyond_the_flight();
-    test_only_forward_pairs_are_seeds();
-    test_only_station_1_hits_in_the_seed_range_are_seeded();
-    test_the_range_search_finds_every_pair();
-    if (failures != 0) {
-        std::fprintf(stderr, "%d check(s) failed\n", failures);
+    Checker check;
+    test_a_coincident_forward_pair_is_a_seed(check);
+    test_the_time_cut_is_on_the_time_beyond_the_flight(check);
+    test_only_forward_pairs_are_seeds(check);
+    test_only_station_1_hits_in_the_seed_range_are_seeded(check);
+    test_the_range_search_finds_every_pair(check);
+    if (check.failures != 0) {
+        std::println(stderr, "{} check(s) failed", check.failures);
         return 1;
     }
     std::puts("seeding: all checks passed");
