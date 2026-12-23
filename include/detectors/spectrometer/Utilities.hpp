@@ -9,6 +9,7 @@
 #include <Acts/EventData/VectorMultiTrajectory.hpp>
 #include <Acts/EventData/VectorTrackContainer.hpp>
 #include <Acts/Geometry/GeometryContext.hpp>
+#include <Acts/Utilities/UnitVectors.hpp>
 
 #include <SHiP/TrackFitResult.hpp>
 #include <array>
@@ -90,12 +91,20 @@ inline TrackFitResult fromActsFitResult(
                                      : std::numeric_limits<double>::quiet_NaN();
 
         Acts::Vector2 const measured{meas[0], meas[1]};
+        // The residual stays in the surface's local frame; the positions are
+        // stored as global x/y, like ref_loc, so that they can be compared
+        // with hits whatever the surface's placement.
         Acts::Vector2 const residual = measured - fitted;
-        result.input_measurements_x.push_back(meas[0]);
-        result.input_measurements_y.push_back(meas[1]);
+        auto const& surface = ts.referenceSurface();
+        Acts::Vector3 const direction =
+            Acts::makeDirectionFromPhiTheta(smooth[Acts::eBoundPhi], smooth[Acts::eBoundTheta]);
+        Acts::Vector3 const measuredGlobal = surface.localToGlobal(gctx, measured, direction);
+        Acts::Vector3 const fittedGlobal = surface.localToGlobal(gctx, fitted, direction);
+        result.input_measurements_x.push_back(measuredGlobal.x());
+        result.input_measurements_y.push_back(measuredGlobal.y());
         result.input_measurements_t.push_back(inputTime);
-        result.fitted_measurements_x.push_back(fitted[0]);
-        result.fitted_measurements_y.push_back(fitted[1]);
+        result.fitted_measurements_x.push_back(fittedGlobal.x());
+        result.fitted_measurements_y.push_back(fittedGlobal.y());
         result.fitted_measurements_t.push_back(fittedTime);
         result.residuals_x.push_back(residual[0]);
         result.residuals_y.push_back(residual[1]);
