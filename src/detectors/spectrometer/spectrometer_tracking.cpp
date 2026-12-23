@@ -54,9 +54,9 @@
 
 PHLEX_REGISTER_ALGORITHMS(m, config) {
     auto const layerName = config.get<std::string>("layer");
-    auto const layer = phlex::experimental::identifier{layerName};
+    auto const layer = phlex::identifier{layerName};
     auto const seedLayerName = std::string{"seed"};
-    auto const seedLayer = phlex::experimental::identifier{seedLayerName};
+    auto const seedLayer = phlex::identifier{seedLayerName};
     auto const maxSharedHits = config.get<int>("max_shared_hits", 1);
     if (maxSharedHits < 0) {
         throw std::invalid_argument("spectrometer_tracking: max_shared_hits must be >= 0");

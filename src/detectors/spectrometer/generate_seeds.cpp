@@ -69,7 +69,7 @@ class SeedGenObject {
 
 }  // namespace
 
-void register_generate_seeds(ModuleProxy const& m, phlex::experimental::identifier const& layer,
+void register_generate_seeds(ModuleProxy const& m, phlex::identifier const& layer,
                              std::string const& seedLayerName) {
     m.unfold<SeedGenObject>(
          "generate_seeds",
@@ -78,8 +78,9 @@ void register_generate_seeds(ModuleProxy const& m, phlex::experimental::identifi
              return std::make_pair(current + 1, obj.seedAt(current));
          },
          seedLayerName, phlex::concurrency::unlimited)
-        .input_family(phlex::product_selector{
-            .creator = "prepare_measurements", .layer = layer, .suffix = "window_context"})
+        .input_family(phlex::product_selector{.creator = own_node(m, "prepare_measurements"),
+                                              .layer = layer,
+                                              .suffix = "window_context"})
         .output_product_suffixes("seed_hit_pair");
 }
 

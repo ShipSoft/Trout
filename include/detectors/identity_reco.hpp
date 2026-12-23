@@ -30,10 +30,9 @@ void register_identity_reco(Registrar& m, phlex::configuration const& config,
              return hits ? *hits : std::vector<Hit>{};
          },
          phlex::concurrency::unlimited)
-        .input_family(
-            phlex::product_selector{.creator = "rntuple_source",
-                                    .layer = phlex::experimental::identifier{layer},
-                                    .suffix = phlex::experimental::identifier{input_suffix}})
+        .input_family(phlex::product_selector{.creator = "rntuple_source",
+                                              .layer = phlex::identifier{layer},
+                                              .suffix = phlex::identifier{input_suffix}})
         .output_product_suffixes(name);
 }
 

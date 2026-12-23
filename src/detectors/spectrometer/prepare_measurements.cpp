@@ -39,8 +39,7 @@ static_assert(kStrawSeedMarginBeforeNs >= kStrawHitTimeSelectionNs + kStrawMaxFl
                   kStrawSeedMarginAfterNs >= (3.0 * kStrawHitTimeSelectionNs) + kStrawMaxFlightNs,
               "seed margins don't cover every candidate that can clash with an owned track");
 
-void register_prepare_measurements(ModuleProxy const& m,
-                                   phlex::experimental::identifier const& layer,
+void register_prepare_measurements(ModuleProxy const& m, phlex::identifier const& layer,
                                    double seedTimeCutNs) {
     m.transform(
          "prepare_measurements",
