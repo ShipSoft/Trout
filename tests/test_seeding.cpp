@@ -174,8 +174,8 @@ void test_the_range_search_finds_every_pair(Checker& check) {
         }
         for (auto const& [t2, i2] : s2_sorted) {
             Acts::Vector3 const delta = meas[i2].global - meas[i1].global;
-            double const beyond = std::abs(((t2 - meas[i1].time) - delta.norm()) /
-                                           Acts::UnitConstants::ns);
+            double const beyond =
+                std::abs(((t2 - meas[i1].time) - delta.norm()) / Acts::UnitConstants::ns);
             if (beyond <= kCutNs && delta.normalized().z() >= kMinForwardCosine) {
                 expected.push_back(SeedHitPair{.idx0 = i1, .idx1 = i2});
             }
