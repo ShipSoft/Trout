@@ -48,6 +48,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -104,31 +105,28 @@ std::shared_ptr<Acts::TrackingGeometry> build_tracking_geometry(
     std::array<std::shared_ptr<Acts::Surface>, kNumStations> const& stations) {
     auto const gctx = Acts::GeometryContext::dangerouslyDefaultConstruct();
 
-    // Container volume spanning all stations, plus a margin. Station centres
+    // Container volume spanning all stations, plus a margin. The stations
+    // need not sit on the beam axis, so take the extent of their rectangles
+    // (unrotated, as the stations are) in all three coordinates. Positions
     // and half-extents come from the surfaces, in ACTS units (mm).
-    double minZ = stations.front()->center(gctx).z();
-    double maxZ = minZ;
-    double halfX = 0;
-    double halfY = 0;
+    Acts::Vector3 lo = Acts::Vector3::Constant(std::numeric_limits<double>::max());
+    Acts::Vector3 hi = Acts::Vector3::Constant(std::numeric_limits<double>::lowest());
     for (auto const& s : stations) {
-        auto const z = s->center(gctx).z();
-        minZ = std::min(minZ, z);
-        maxZ = std::max(maxZ, z);
         auto const& bounds = dynamic_cast<Acts::RectangleBounds const&>(s->bounds());
-        halfX = std::max(halfX, bounds.halfLengthX());
-        halfY = std::max(halfY, bounds.halfLengthY());
+        Acts::Vector3 const half{bounds.halfLengthX(), bounds.halfLengthY(), 0.};
+        Acts::Vector3 const centre = s->center(gctx);
+        lo = lo.cwiseMin(centre - half);
+        hi = hi.cwiseMax(centre + half);
     }
     double const margin_mm = 100.;
     double const margin = margin_mm * Acts::UnitConstants::mm;
-    double const containerHalfX = halfX + margin;
-    double const containerHalfY = halfY + margin;
-    double const containerHalfZ = (0.5 * (maxZ - minZ)) + margin;
-    double const containerZ = 0.5 * (maxZ + minZ);
+    Acts::Vector3 const containerHalf = (0.5 * (hi - lo)) + Acts::Vector3::Constant(margin);
+    Acts::Vector3 const containerCentre = 0.5 * (hi + lo);
 
-    auto const containerBounds =
-        std::make_shared<Acts::CuboidVolumeBounds>(containerHalfX, containerHalfY, containerHalfZ);
+    auto const containerBounds = std::make_shared<Acts::CuboidVolumeBounds>(
+        containerHalf.x(), containerHalf.y(), containerHalf.z());
     Acts::Transform3 containerTrf = Acts::Transform3::Identity();
-    containerTrf.translate(Acts::Vector3(0., 0., containerZ));
+    containerTrf.translate(containerCentre);
 
     auto worldVolume = std::make_unique<Acts::TrackingVolume>(containerTrf, containerBounds,
                                                               "SpectrometerStations");
