@@ -57,7 +57,10 @@ PHLEX_REGISTER_ALGORITHMS(m, config) {
         throw std::invalid_argument("spectrometer_tracking: max_shared_hits must be >= 0");
     }
     auto const seedTimeCutNs = config.get<double>("seed_time_cut_ns", 5.0);
-    if (!(seedTimeCutNs > 0.0 && seedTimeCutNs <= SHiP::trout::kStrawHitTimeSelectionNs)) {
+    // A positive range test, so that NaN is rejected as well.
+    bool const seedTimeCutValid =
+        seedTimeCutNs > 0.0 && seedTimeCutNs <= SHiP::trout::kStrawHitTimeSelectionNs;
+    if (!seedTimeCutValid) {
         throw std::invalid_argument(
             "spectrometer_tracking: seed_time_cut_ns must be > 0 and at most the CKF time gate "
             "(kStrawHitTimeSelectionNs, io/StrawTiming.hpp)");
