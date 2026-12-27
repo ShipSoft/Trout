@@ -115,7 +115,7 @@ clean = "rm -rf build build-coverage coverage"
 # patterns in .clang-tidy. These use TOML literal strings so the backslashes
 # survive.
 clang-tidy = { cmd = '''
-run-clang-tidy -p build -j $(nproc) -quiet \
+run-clang-tidy -p build -j 0 -quiet \
     -source-filter '^(?!.*(/G__|Dict[.]cxx|/_deps/|/CMakeFiles/)).*' \
     -extra-arg=-isystem$CONDA_PREFIX/include
 ''', depends-on = ["build"] }
@@ -137,7 +137,7 @@ run-clang-tidy -p build -j $(nproc) -quiet \
 clang-tidy-diff = { cmd = '''
 git diff --unified=0 --diff-filter=d --merge-base origin/main -- '*.cpp' '*.hpp' '*.cxx' '*.h' \
     > build/clang-tidy-diff.patch \
-  && python $CONDA_PREFIX/share/clang/clang-tidy-diff.py -p1 -path build -j $(nproc) \
+  && python $CONDA_PREFIX/share/clang/clang-tidy-diff.py -p1 -path build -j 0 \
       -quiet -only-check-in-db -extra-arg=-isystem$CONDA_PREFIX/include \
       < build/clang-tidy-diff.patch
 ''', depends-on = ["build"] }
@@ -240,7 +240,7 @@ mkdir -p coverage/html \
     --filter 'include/' \
     --filter 'src/' \
     --exclude-throw-branches --exclude-unreachable-branches \
-    -j $(nproc) \
+    -j 0 \
     --cobertura coverage/coverage.xml \
     --json-summary-pretty --json-summary coverage/summary.json \
     --markdown-summary coverage/summary.md \
