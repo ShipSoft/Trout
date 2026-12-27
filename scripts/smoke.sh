@@ -61,15 +61,49 @@ run_workflow() {
         rm -f "$log"
         exit 1
     fi
-    # The tracking reports its totals from nodes that run once the job is over.
-    for summary in "straw-tube hits became measurements" "CKF candidates:"; do
-        if ! grep -q "spectrometer_tracking: .*$summary" "$log"; then
-            echo "$1: the tracking did not report '$summary'" >&2
-            rm -f "$log"
-            exit 1
-        fi
-    done
+    if ! check_tracking_report "$log"; then
+        echo "$1: wrong tracking report" >&2
+        rm -f "$log"
+        exit 1
+    fi
     rm -f "$log"
+}
+
+# The tracking reports its totals from nodes that run once the job is over, so
+# each report must appear exactly once. The totals count a hit or seed once per
+# time window, so they depend on the windowing and are not fixed here; what
+# must hold is that they add up. The smoke inputs put every hit on a station,
+# so none may be dropped.
+check_tracking_report() {
+    local log=$1 n hits_line ckf_line
+    n=$(grep -c "spectrometer_tracking: .* straw-tube hits became measurements" "$log" || true)
+    if [ "$n" -ne 1 ]; then
+        echo "expected one hit report, found $n" >&2
+        return 1
+    fi
+    n=$(grep -c "spectrometer_tracking: .* CKF candidates:" "$log" || true)
+    if [ "$n" -ne 1 ]; then
+        echo "expected one CKF report, found $n" >&2
+        return 1
+    fi
+    hits_line=$(sed -E -n 's/.*spectrometer_tracking: ([0-9]+) of ([0-9]+) straw-tube hits became measurements \(([0-9]+) with no station in reach, ([0-9]+) not on.*/\1 \2 \3 \4/p' "$log")
+    ckf_line=$(sed -E -n 's/.*spectrometer_tracking: ([0-9]+) seeds \([0-9]+ without track parameters\) gave ([0-9]+) CKF candidates: ([0-9]+) with too few hits, ([0-9]+) failed refits \([0-9]+ of them with non-finite results\), ([0-9]+) fitted.*/\1 \2 \3 \4 \5/p' "$log")
+    if [ -z "$hits_line" ] || [ -z "$ckf_line" ]; then
+        echo "could not parse the tracking report" >&2
+        return 1
+    fi
+    local measured hits no_station off_surface
+    read -r measured hits no_station off_surface <<<"$hits_line"
+    if [ "$hits" -eq 0 ] || [ "$measured" -ne "$hits" ] || [ "$no_station" -ne 0 ] || [ "$off_surface" -ne 0 ]; then
+        echo "hits: $measured of $hits became measurements ($no_station with no station, $off_surface off surface)" >&2
+        return 1
+    fi
+    local seeds candidates too_few failed fitted
+    read -r seeds candidates too_few failed fitted <<<"$ckf_line"
+    if [ "$seeds" -eq 0 ] || [ "$fitted" -eq 0 ] || [ $((too_few + failed + fitted)) -ne "$candidates" ]; then
+        echo "CKF: $seeds seeds, $candidates candidates = $too_few too few + $failed failed + $fitted fitted?" >&2
+        return 1
+    fi
 }
 
 run_workflow workflows/smoke.jsonnet streamed
