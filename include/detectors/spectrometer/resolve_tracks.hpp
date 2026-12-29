@@ -59,7 +59,6 @@ std::vector<std::size_t> rank_candidates(std::vector<TrackCandidate> const& cand
 // reader's `window` product) -> the window's final track_fit_result vector,
 // via resolve_tracks() above.
 void register_resolve_tracks(ModuleProxy const& m, std::string const& layerName,
-                             phlex::experimental::identifier const& seedLayer,
-                             std::size_t maxSharedHits);
+                             phlex::identifier const& seedLayer, std::size_t maxSharedHits);
 
 }  // namespace SHiP::trout

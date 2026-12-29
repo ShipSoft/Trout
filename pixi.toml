@@ -35,8 +35,7 @@ ship-field-maps = ">=0.1"
 acts-core = "48.*"
 # Acts::PluginGeoModel, which reads the published tracker stations.
 acts-plugin-geomodel = "48.*"
-# phlex 0.5 changed the API Trout uses; lift the cap once it is ported.
-phlex = ">=0.4.1,<0.5"
+phlex = ">=0.5,<0.6"
 root = ">=6.36"
 random123 = "*"
 # SHiP::random::PhiloxRng, for make_test_input.
@@ -57,7 +56,7 @@ eigen = "*"
 # Build tools
 cmake = ">=3.27"
 ninja = "*"
-# >=2 brings GCC 15, which phlex 0.4.1's headers need (std::from_range).
+# >=2 brings GCC 15, which phlex's headers need (std::from_range).
 cxx-compiler = ">=2"
 
 # Static analysis. clang-tidy lives here rather than in [feature.lint] because

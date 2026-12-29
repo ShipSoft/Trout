@@ -11,8 +11,8 @@
 
 namespace SHiP::trout {
 
-void register_tracking_summary(ModuleProxy const& m, phlex::experimental::identifier const& layer,
-                               phlex::experimental::identifier const& seedLayer) {
+void register_tracking_summary(ModuleProxy const& m, phlex::identifier const& layer,
+                               phlex::identifier const& seedLayer) {
     // The folds run serially, so the accumulators need no synchronisation.
     m.fold(
          "measurement_summary",
@@ -20,8 +20,9 @@ void register_tracking_summary(ModuleProxy const& m, phlex::experimental::identi
              total += window;
          },
          phlex::concurrency::serial, "job")
-        .input_family(phlex::product_selector{
-            .creator = "prepare_measurements", .layer = layer, .suffix = "diagnostics"})
+        .input_family(phlex::product_selector{.creator = own_node(m, "prepare_measurements"),
+                                              .layer = layer,
+                                              .suffix = "diagnostics"})
         .output_product_suffixes("summary");
 
     m.observe(
@@ -35,14 +36,14 @@ void register_tracking_summary(ModuleProxy const& m, phlex::experimental::identi
          },
          phlex::concurrency::serial)
         .input_family(phlex::product_selector{
-            .creator = "measurement_summary", .layer = "job", .suffix = "summary"});
+            .creator = own_node(m, "measurement_summary"), .layer = "job", .suffix = "summary"});
 
     m.fold(
          "seed_summary",
          [](TrackingDiagnostics& total, TrackingDiagnostics const& seed) { total += seed; },
          phlex::concurrency::serial, "job")
         .input_family(phlex::product_selector{
-            .creator = "fit_seed", .layer = seedLayer, .suffix = "diagnostics"})
+            .creator = own_node(m, "fit_seed"), .layer = seedLayer, .suffix = "diagnostics"})
         .output_product_suffixes("summary");
 
     m.observe(
@@ -64,7 +65,7 @@ void register_tracking_summary(ModuleProxy const& m, phlex::experimental::identi
          },
          phlex::concurrency::serial)
         .input_family(phlex::product_selector{
-            .creator = "seed_summary", .layer = "job", .suffix = "summary"});
+            .creator = own_node(m, "seed_summary"), .layer = "job", .suffix = "summary"});
 }
 
 }  // namespace SHiP::trout

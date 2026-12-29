@@ -17,7 +17,7 @@ namespace SHiP::trout {
 //
 // The two totals are logged separately because a job can have windows and no
 // seeds, in which case the seed total never arrives.
-void register_tracking_summary(ModuleProxy const& m, phlex::experimental::identifier const& layer,
-                               phlex::experimental::identifier const& seedLayer);
+void register_tracking_summary(ModuleProxy const& m, phlex::identifier const& layer,
+                               phlex::identifier const& seedLayer);
 
 }  // namespace SHiP::trout

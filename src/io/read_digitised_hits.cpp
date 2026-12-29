@@ -52,10 +52,10 @@
 #include "phlex/core/product_selector.hpp"
 #include "phlex/core/provider_node.hpp"
 #include "phlex/driver.hpp"
-#include "phlex/model/algorithm_name.hpp"
 #include "phlex/model/data_cell_index.hpp"
 #include "phlex/model/fixed_hierarchy.hpp"
 #include "phlex/model/identifier.hpp"
+#include "phlex/model/node_name.hpp"
 #include "phlex/model/product_specification.hpp"
 #include "phlex/model/products.hpp"
 #include "phlex/model/type_id.hpp"
@@ -384,11 +384,7 @@ class SharedWindows {
 };
 
 // The creator every consumer selects these products by (creator =
-// "rntuple_source"). Each product is made by its own algorithm under it,
-// rntuple_source:read_<suffix>, because phlex names an implicit provider
-// after its product's creator and allows only one product per creator. A
-// selector's creator matches either half of the name, so consumers needn't
-// change.
+// "rntuple_source").
 constexpr char const* kCreator = "rntuple_source";
 
 struct SourceSettings {
@@ -488,22 +484,21 @@ class DigitisedHitsSource final : public phlex::source {
                 -> product_ptr { return product_for(f(id)); },
             .max_concurrency = max_concurrency,
             .spec = std::move(spec),
-            .layer = settings_.layer,
-            .stage = settings_.stage});
+            .layer = phlex::identifier{settings_.layer},
+            .stage = phlex::identifier{settings_.stage}});
     }
 
     // The specification of the product `suffix`, as offer() provides it.
     template <typename Product>
     static phlex::experimental::product_specification spec_for(std::string const& suffix) {
         using namespace phlex::experimental;
-        algorithm_name creator{identifier{kCreator}, identifier{"read_" + suffix}};
-        return product_specification{std::move(creator), identifier{suffix},
+        return product_specification{phlex::node_name{kCreator}, phlex::identifier{suffix},
                                      make_type_id<Product>()};
     }
 
     bool matches(phlex::product_selector const& selector,
                  phlex::experimental::product_specification const& spec) const {
-        using phlex::experimental::identifier;
+        using phlex::identifier;
         return selector.match(spec, identifier{settings_.layer}, identifier{settings_.stage});
     }
 

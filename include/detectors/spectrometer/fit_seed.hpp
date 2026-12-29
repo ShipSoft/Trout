@@ -26,7 +26,7 @@ namespace SHiP::trout {
 // higher layer was also fed into those children, which is what a chained
 // track unfold does. phlex 0.4.1 handles that combination, so a track layer
 // is now possible if per-track data cells are wanted.
-void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier const& layer,
-                       phlex::experimental::identifier const& seedLayer);
+void register_fit_seed(ModuleProxy const& m, phlex::identifier const& layer,
+                       phlex::identifier const& seedLayer);
 
 }  // namespace SHiP::trout

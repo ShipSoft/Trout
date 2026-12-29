@@ -20,8 +20,8 @@
 
 namespace SHiP::trout {
 
-void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier const& layer,
-                       phlex::experimental::identifier const& seedLayer) {
+void register_fit_seed(ModuleProxy const& m, phlex::identifier const& layer,
+                       phlex::identifier const& seedLayer) {
     m.transform(
          "fit_seed",
          [](SeedHitPair const& pair, std::shared_ptr<WindowContext> const& ctx)
@@ -64,11 +64,12 @@ void register_fit_seed(ModuleProxy const& m, phlex::experimental::identifier con
              return std::tuple{std::move(results), diagnostics};
          },
          phlex::concurrency::unlimited)
-        .input_family(
-            phlex::product_selector{
-                .creator = "generate_seeds", .layer = seedLayer, .suffix = "seed_hit_pair"},
-            phlex::product_selector{
-                .creator = "prepare_measurements", .layer = layer, .suffix = "window_context"})
+        .input_family(phlex::product_selector{.creator = own_node(m, "generate_seeds"),
+                                              .layer = seedLayer,
+                                              .suffix = "seed_hit_pair"},
+                      phlex::product_selector{.creator = own_node(m, "prepare_measurements"),
+                                              .layer = layer,
+                                              .suffix = "window_context"})
         // Positional: the elements of the returned tuple.
         .output_product_suffixes("track_candidates", "diagnostics");
 }

@@ -248,24 +248,27 @@ void register_rec_output(ModuleProxy const& m, phlex::configuration const& confi
             rntuple_file + "')");
     }
 
-    // Shorthand for the selectors below, built from string literals.
-    auto selector = [](char const* creator, char const* layer, char const* suffix) {
-        return product_selector{.creator = phlex::experimental::identifier{creator},
-                                .layer = phlex::experimental::identifier{layer},
-                                .suffix = phlex::experimental::identifier{suffix}};
-    };
-
-    auto const passthrough = [&](char const* suffix) {
-        return selector("rntuple_source", "window", suffix);
+    // The truth collections, read by read_digitised_hits under the creator
+    // "rntuple_source".
+    auto const passthrough = [](char const* suffix) {
+        return product_selector{.creator = phlex::node_name{"rntuple_source"},
+                                .layer = phlex::identifier{"window"},
+                                .suffix = phlex::identifier{suffix}};
     };
 
     // The reconstructed collections, each named once: the noop observer, the
     // RNTuple writers and the histogrammers below all take them from here.
-    auto const tracks = selector("resolve_tracks", "window", "track_fit_result");
-    auto const ubt_reco = selector("upstream_tagger_reco", "window", "upstream_tagger_reco");
-    auto const sbt_reco = selector("surround_tagger_reco", "window", "surround_tagger_reco");
-    auto const calo_reco = selector("calorimeter_reco", "window", "calorimeter_reco");
-    auto const time_det_reco = selector("timing_detector_reco", "window", "timing_detector_reco");
+    // They are selected by suffix alone: their creators are
+    // "<plugin label>:<algorithm>", and the labels are the workflow's choice.
+    auto const reco = [](char const* suffix) {
+        return product_selector{.layer = phlex::identifier{"window"},
+                                .suffix = phlex::identifier{suffix}};
+    };
+    auto const tracks = reco("track_fit_result");
+    auto const ubt_reco = reco("upstream_tagger_reco");
+    auto const sbt_reco = reco("surround_tagger_reco");
+    auto const calo_reco = reco("calorimeter_reco");
+    auto const time_det_reco = reco("timing_detector_reco");
 
     // Registers a phlex observer under `name`, wired to the single
     // `sel` input selector — collapses the repeated

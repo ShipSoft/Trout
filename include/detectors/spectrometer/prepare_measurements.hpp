@@ -16,8 +16,7 @@ namespace SHiP::trout {
 // rather than rebuilt per seed. seedTimeCutNs is passed on to generate_seeds
 // through the WindowContext; the seed range is not, since generate_seeds
 // derives it from the window and io/StrawTiming.hpp itself.
-void register_prepare_measurements(ModuleProxy const& m,
-                                   phlex::experimental::identifier const& layer,
+void register_prepare_measurements(ModuleProxy const& m, phlex::identifier const& layer,
                                    double seedTimeCutNs);
 
 }  // namespace SHiP::trout

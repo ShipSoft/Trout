@@ -146,9 +146,8 @@ std::vector<SHiP::TrackFitResult> resolve_tracks(std::vector<TrackCandidate> con
 }
 
 void register_resolve_tracks(ModuleProxy const& m, std::string const& layerName,
-                             phlex::experimental::identifier const& seedLayer,
-                             std::size_t maxSharedHits) {
-    auto const layer = phlex::experimental::identifier{layerName};
+                             phlex::identifier const& seedLayer, std::size_t maxSharedHits) {
+    auto const layer = phlex::identifier{layerName};
 
     m.fold(
          "collect_tracks",
@@ -157,7 +156,7 @@ void register_resolve_tracks(ModuleProxy const& m, std::string const& layerName,
          },
          phlex::concurrency::serial, layerName)
         .input_family(phlex::product_selector{
-            .creator = "fit_seed", .layer = seedLayer, .suffix = "track_candidates"})
+            .creator = own_node(m, "fit_seed"), .layer = seedLayer, .suffix = "track_candidates"})
         .output_product_suffixes("track_candidates");
 
     m.transform(
@@ -167,14 +166,14 @@ void register_resolve_tracks(ModuleProxy const& m, std::string const& layerName,
              return resolve_tracks(candidates, window, maxSharedHits);
          },
          phlex::concurrency::unlimited)
-        .input_family(
-            phlex::product_selector{
-                .creator = "collect_tracks", .layer = layer, .suffix = "track_candidates"},
-            // The window straight from the reader. Must match the other
-            // consumers' selector for it (prepare_measurements), or phlex
-            // refuses the implicit provider at startup.
-            phlex::product_selector{
-                .creator = "rntuple_source", .layer = layer, .suffix = "window"})
+        .input_family(phlex::product_selector{.creator = own_node(m, "collect_tracks"),
+                                              .layer = layer,
+                                              .suffix = "track_candidates"},
+                      // The window straight from the reader. Must match the other
+                      // consumers' selector for it (prepare_measurements), or phlex
+                      // refuses the implicit provider at startup.
+                      phlex::product_selector{
+                          .creator = "rntuple_source", .layer = layer, .suffix = "window"})
         .output_product_suffixes("track_fit_result");
 }
 
