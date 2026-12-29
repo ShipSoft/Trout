@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 title: Trout
-version: 0.4.0
-date-released: "2026-11-27"
+version: 0.5.0
+date-released: "2026-12-29"
 url: https://github.com/ShipSoft/Trout
 repository-code: https://github.com/ShipSoft/Trout
 type: software
