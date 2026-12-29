@@ -132,6 +132,37 @@ void test_only_station_1_hits_in_the_seed_range_are_seeded(Checker& check) {
         "station-1 hits in [lo, hi) are seeded, in their order");
 }
 
+// The seeds a search over every pair finds: each station-1 hit in `range`
+// with each station-2 hit that passes the cuts, visiting the station-2 hits
+// in the order find_seeds documents (by time, then by index).
+std::vector<SeedHitPair> every_pair_seeds(std::vector<Measurement> const& meas,
+                                          std::vector<Index> const& s1,
+                                          std::vector<Index> const& s2, TimeRange const& range) {
+    std::vector<std::pair<double, Index>> s2_sorted;
+    s2_sorted.reserve(s2.size());
+    for (auto const i2 : s2) {
+        s2_sorted.emplace_back(meas[i2].time, i2);
+    }
+    std::ranges::sort(s2_sorted);
+
+    std::vector<SeedHitPair> expected;
+    for (auto const i1 : s1) {
+        double const t1 = meas[i1].time / Acts::UnitConstants::ns;
+        if (!range.contains(t1)) {
+            continue;
+        }
+        for (auto const& [t2, i2] : s2_sorted) {
+            Acts::Vector3 const delta = meas[i2].global - meas[i1].global;
+            double const beyond =
+                std::abs(((t2 - meas[i1].time) - delta.norm()) / Acts::UnitConstants::ns);
+            if (beyond <= kCutNs && delta.normalized().z() >= kMinForwardCosine) {
+                expected.push_back(SeedHitPair{.idx0 = i1, .idx1 = i2});
+            }
+        }
+    }
+    return expected;
+}
+
 // The range search over time-sorted station-2 hits must find exactly the
 // pairs a search over every pair finds.
 void test_the_range_search_finds_every_pair(Checker& check) {
@@ -158,30 +189,7 @@ void test_the_range_search_finds_every_pair(Checker& check) {
     }
     TimeRange const range{.lo = 50.0, .hi = 350.0};
 
-    // Visit the station-2 hits in the order find_seeds documents: by time,
-    // then by index.
-    std::vector<std::pair<double, Index>> s2_sorted;
-    s2_sorted.reserve(s2.size());
-    for (auto const i2 : s2) {
-        s2_sorted.emplace_back(meas[i2].time, i2);
-    }
-    std::ranges::sort(s2_sorted);
-
-    std::vector<SeedHitPair> expected;
-    for (auto const i1 : s1) {
-        double const t1 = meas[i1].time / Acts::UnitConstants::ns;
-        if (!range.contains(t1)) {
-            continue;
-        }
-        for (auto const& [t2, i2] : s2_sorted) {
-            Acts::Vector3 const delta = meas[i2].global - meas[i1].global;
-            double const beyond =
-                std::abs(((t2 - meas[i1].time) - delta.norm()) / Acts::UnitConstants::ns);
-            if (beyond <= kCutNs && delta.normalized().z() >= kMinForwardCosine) {
-                expected.push_back(SeedHitPair{.idx0 = i1, .idx1 = i2});
-            }
-        }
-    }
+    auto const expected = every_pair_seeds(meas, s1, s2, range);
 
     auto const seeds = find_seeds(meas, s1, s2, range, kCutNs);
     check(expected.size() > 10,
