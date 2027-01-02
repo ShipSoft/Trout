@@ -3848,8 +3848,8 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/noarch/random123-1.14.0-h4616a5c_1.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/ship-field-maps-0.2.0-h4616a5c_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/ship-random-0.4.0-hcf0848a_0.conda
-      - pypi: https://files.pythonhosted.org/packages/43/eb/58ff56048056c275420920a326c10e1de54f28d95f3b9473517453ebbe10/gersemi-0.30.0-cp314-cp314-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/66/65/08d3a5039b565231c501b31d1a973d4222e9803c03b2c31a9c08bdec3e30/cpplint-2.0.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/69/99/c5ebe7678cb0c1b32deedf5bcd3b83335f7bc0691f0b6740e6656d7acafc/gersemi-0.30.3-cp314-cp314-manylinux_2_28_x86_64.whl
       linux-aarch64:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/acts-core-48.5.0-np2hd18ac48_3.conda
@@ -4200,7 +4200,7 @@ environments:
       - conda: https://prefix.dev/ship-experiment/stable/noarch/ship-field-maps-0.2.0-h4616a5c_0.conda
       - conda: https://prefix.dev/ship-experiment/stable/noarch/ship-random-0.4.0-hcf0848a_0.conda
       - pypi: https://files.pythonhosted.org/packages/66/65/08d3a5039b565231c501b31d1a973d4222e9803c03b2c31a9c08bdec3e30/cpplint-2.0.2-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/f8/6a/5a479aaa1346ce744ec9b4ddcb45175aa01bdd16f42933eca19ab646a6b7/gersemi-0.30.0-cp314-cp314-manylinux_2_28_aarch64.whl
+      - pypi: https://files.pythonhosted.org/packages/89/7d/fd446108b8fb9886e6810ad7b9799ad12970fcd6cdf21c8e546adc6ea29b/gersemi-0.30.3-cp314-cp314-manylinux_2_28_aarch64.whl
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
@@ -14463,13 +14463,6 @@ packages:
     - ship-random >=0.4.0,<0.5.0a0
   size: 16538
   timestamp: 1792358345710
-- pypi: https://files.pythonhosted.org/packages/43/eb/58ff56048056c275420920a326c10e1de54f28d95f3b9473517453ebbe10/gersemi-0.30.0-cp314-cp314-manylinux_2_28_x86_64.whl
-  name: gersemi
-  version: 0.30.0
-  sha256: 7be745b1312e2121f62d3df20968372528d90f3897005ce2f2fb859e8d72f72c
-  requires_dist:
-  - pyyaml>=5,<7
-  requires_python: '>=3.9'
 - pypi: https://files.pythonhosted.org/packages/66/65/08d3a5039b565231c501b31d1a973d4222e9803c03b2c31a9c08bdec3e30/cpplint-2.0.2-py3-none-any.whl
   name: cpplint
   version: 2.0.2
@@ -14483,10 +14476,17 @@ packages:
   - testfixtures ; extra == 'dev'
   - tox<5 ; extra == 'dev'
   requires_python: '>=3.9'
-- pypi: https://files.pythonhosted.org/packages/f8/6a/5a479aaa1346ce744ec9b4ddcb45175aa01bdd16f42933eca19ab646a6b7/gersemi-0.30.0-cp314-cp314-manylinux_2_28_aarch64.whl
+- pypi: https://files.pythonhosted.org/packages/69/99/c5ebe7678cb0c1b32deedf5bcd3b83335f7bc0691f0b6740e6656d7acafc/gersemi-0.30.3-cp314-cp314-manylinux_2_28_x86_64.whl
   name: gersemi
-  version: 0.30.0
-  sha256: 7ec58b874a32debc931bfaec1191f77bec700d9a5d5b8433952184e94f70dc30
+  version: 0.30.3
+  sha256: cdd434895c90f4a4bebd7c4e2743c0b9c8242ee642d72bf4ce6f0b9c990a284e
+  requires_dist:
+  - pyyaml>=5,<7
+  requires_python: '>=3.9'
+- pypi: https://files.pythonhosted.org/packages/89/7d/fd446108b8fb9886e6810ad7b9799ad12970fcd6cdf21c8e546adc6ea29b/gersemi-0.30.3-cp314-cp314-manylinux_2_28_aarch64.whl
+  name: gersemi
+  version: 0.30.3
+  sha256: 8cb018cd50ebcb1dc2b63fc81ef3bbd6a04a0a442dd55f961e45787a61d4a569
   requires_dist:
   - pyyaml>=5,<7
   requires_python: '>=3.9'
